@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block corpo %}
+<section class="capa">
+  <div>
+    <h1>Como a internet funciona?</h1>
+    <p class="sub">Ande por uma cidade em pixel art e descubra, sem complicação, o caminho que um site faz até o seu celular:
+      o roteador da sua casa, o DHCP, o DNS, o provedor, os cabos no fundo do mar e a tal da nuvem.</p>
+    <p class="acoes">
+      {% if CADASTRO_ABERTO %}<a class="botao grande" href="{{ url_for('cadastro') }}">Criar conta e jogar</a>{% endif %}
+      <a class="botao secundario grande" href="{{ url_for('entrar') }}">Já tenho conta</a>
+    </p>
+    <p class="mini">Grátis. Sem prova, sem nota: cada lugar que você visita ganha um carimbo no seu passaporte.</p>
+  </div>
+</section>
+<section>
+  <h2>As estações da cidade</h2>
+  <ol class="estacoes">
+    {% for e in estacoes %}<li><span class="ic" aria-hidden="true">{{ e.icone }}</span><b>{{ e.nome }}</b><span>{{ e.resumo }}</span></li>{% endfor %}
+  </ol>
+</section>
+{% endblock %}

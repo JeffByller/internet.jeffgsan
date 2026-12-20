@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Um joguinho em pixel art que mostra, de um jeito simples, como a internet funciona.">
+  <title>{% block titulo %}Como a internet funciona{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('inicio') }}">🌐 Como a <b>internet</b> funciona</a>
+    <nav>
+      {% if eu %}
+        <a href="{{ url_for('mundo') }}">🗺️ Jogar</a>
+        <a href="{{ url_for('conta') }}">👤 {{ eu.nome }}</a>
+        <form method="post" action="{{ url_for('sair') }}" class="em-linha">{{ csrf_campo() }}<button class="link">Sair</button></form>
+      {% else %}
+        <a href="{{ url_for('entrar') }}">Entrar</a>
+        {% if CADASTRO_ABERTO %}<a class="botao pequeno" href="{{ url_for('cadastro') }}">Criar conta</a>{% endif %}
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="aviso {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block corpo %}{% endblock %}
+  </main>
+  <footer class="rodape">Feito para aprender brincando · internet.jeffgsan.com.br</footer>
+</body>
+</html>

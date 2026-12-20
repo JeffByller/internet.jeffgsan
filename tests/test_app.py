@@ -1,0 +1,147 @@
+import json
+import os
+import re
+
+from conftest import RAIZ, texto
+
+
+def conteudo():
+    with open(os.path.join(RAIZ, "conteudo", "estacoes.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------- conteúdo
+
+def test_estacoes_tem_os_ids_e_campos_esperados():
+    c = conteudo()
+    ids = [e["id"] for e in c["estacoes"]]
+    assert ids == ["casa", "dhcp", "ip-fixo", "dns", "vlan", "enderecos", "provedor", "operadoras", "nuvem"]
+    for e in c["estacoes"]:
+        for campo in ("nome", "icone", "resumo", "texto", "analogia", "atores", "passos", "curiosidade"):
+            assert e.get(campo), (e["id"], campo)
+        atores = {a["id"] for a in e["atores"]}
+        assert 2 <= len(atores) <= 4
+        for p in e["passos"]:
+            assert p["de"] in atores and p["para"] in atores, (e["id"], p)
+    assert all(p["estacao"] in ids for p in c["passeio"]["passos"])
+    assert any(e.get("setores") for e in c["estacoes"] if e["id"] == "provedor")
+
+
+def test_conteudo_publico_sem_ip_real_nem_link():
+    bruto = json.dumps(conteudo(), ensure_ascii=False)
+    assert "http://" not in bruto and "https://" not in bruto
+    # IPv4 só privado (192.168.x) ou de documentação (192.0.2, 198.51.100, 203.0.113)
+    for ip in re.findall(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", bruto):
+        assert ip.startswith(("192.168.", "192.0.2.", "198.51.100.", "203.0.113.", "10.")), ip
+    for asn in re.findall(r"AS(\d+)", bruto):
+        assert 64496 <= int(asn) <= 64511, asn
+
+
+# ---------------------------------------------------------------- telas e conta
+
+def test_inicio_mostra_as_estacoes(cliente):
+    r = cliente.get("/")
+    assert r.status_code == 200
+    assert "Como a internet funciona" in texto(r) and "DHCP" in texto(r)
+
+
+def test_jogo_exige_login(cliente):
+    r = cliente.get("/mundo")
+    assert r.status_code == 302 and "/entrar" in r.headers["Location"]
+    assert cliente.get("/api/mundo").status_code == 401
+
+
+def test_cadastro_entra_e_valida(cliente):
+    ruim = cliente.post("/cadastro", data={"nome": "Jo", "login": "A B", "senha": "12345678", "senha2": "12345678"})
+    assert ruim.status_code == 200 and "Usuário" in texto(ruim)
+    ok = cliente.post("/cadastro", data={"nome": "Jo", "login": "jo.silva", "senha": "12345678", "senha2": "12345678"})
+    assert ok.status_code == 302
+    assert cliente.get("/mundo").status_code == 200
+
+
+def test_logado_vai_direto_para_o_jogo(logado):
+    assert logado.get("/entrar").headers["Location"].endswith("/mundo")
+    assert logado.get("/cadastro").headers["Location"].endswith("/mundo")
+
+
+def test_cadastro_nao_repete_usuario(logado, app_):
+    outro = app_.test_client()
+    from conftest import Cliente
+    c = Cliente(outro)
+    r = c.post("/cadastro", data={"nome": "Outra", "login": "maria", "senha": "12345678", "senha2": "12345678"})
+    assert "já existe" in texto(r)
+
+
+def test_robo_no_campo_escondido_nao_cria_conta(cliente):
+    r = cliente.post("/cadastro", data={"nome": "Robo", "login": "robo", "senha": "12345678", "senha2": "12345678", "site": "x"})
+    assert r.status_code == 200
+    assert cliente.post("/entrar", data={"login": "robo", "senha": "12345678"}).status_code == 200
+
+
+def test_limite_de_cadastros_por_ip(app_):
+    from conftest import Cliente
+    for i in range(5):
+        c = Cliente(app_.test_client())
+        assert c.post("/cadastro", data={"nome": "Pe", "login": f"p{i}xx", "senha": "12345678", "senha2": "12345678"}).status_code == 302
+    c = Cliente(app_.test_client())
+    r = c.post("/cadastro", data={"nome": "Pe", "login": "p9xx", "senha": "12345678", "senha2": "12345678"})
+    assert "Muitas contas" in texto(r)
+
+
+def test_entrar_sair_e_senha_errada(logado):
+    logado.post("/sair")
+    assert logado.get("/mundo").status_code == 302
+    assert "não conferem" in texto(logado.post("/entrar", data={"login": "maria", "senha": "errada!!"}))
+    r = logado.post("/entrar?proximo=//malicioso.example", data={"login": "maria", "senha": "senha-boa-1"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/mundo")
+
+
+def test_bloqueia_depois_de_muitos_erros(cliente, logado):
+    logado.post("/sair")
+    for _ in range(10):
+        cliente.post("/entrar", data={"login": "maria", "senha": "errada!!"})
+    r = cliente.post("/entrar", data={"login": "maria", "senha": "senha-boa-1"})
+    assert "Muitas tentativas" in texto(r)
+
+
+def test_csrf_protege_post(logado):
+    assert logado.post("/api/visita", json={"estacao": "dns"}, sem_csrf=True).status_code == 403
+    assert logado.post("/sair", sem_csrf=True).status_code == 302
+    assert logado.get("/mundo").status_code == 200        # o sair sem token não deslogou
+
+
+def test_trocar_senha_e_apagar_conta(logado):
+    r = logado.post("/conta", data={"acao": "senha", "senha_atual": "senha-boa-1", "senha": "nova-senha-2", "senha2": "nova-senha-2"})
+    assert r.status_code == 302
+    logado.post("/api/visita", json={"estacao": "casa"})
+    logado.post("/conta", data={"acao": "apagar", "senha_atual": "nova-senha-2"})
+    assert logado.get("/mundo").status_code == 302
+    assert "não conferem" in texto(logado.post("/entrar", data={"login": "maria", "senha": "nova-senha-2"}))
+
+
+# ---------------------------------------------------------------- API do jogo
+
+def test_api_mundo_e_carimbos(logado):
+    d = logado.get("/api/mundo").get_json()
+    assert d["pessoa"]["nome"] == "Maria" and d["visitadas"] == []
+    assert len(d["estacoes"]) == 9 and d["passeio"]["passos"]
+    r = logado.post("/api/visita", json={"estacao": "dns"}).get_json()
+    assert r["visitadas"] == ["dns"]
+    logado.post("/api/visita", json={"estacao": "dns"})                     # de novo: não duplica
+    assert logado.get("/api/mundo").get_json()["visitadas"] == ["dns"]
+    assert logado.post("/api/visita", json={"estacao": "dns", "feita": False}).get_json()["visitadas"] == []
+    assert logado.post("/api/visita", json={"estacao": "nao-existe"}).status_code == 400
+
+
+def test_avatar_valida_opcoes(logado):
+    assert logado.post("/api/avatar", json={"camisa": "#000001"}).status_code == 400
+    r = logado.post("/api/avatar", json={"camisa": "#1971c2", "corte": "longo"}).get_json()
+    assert r["avatar"]["camisa"] == "#1971c2"
+    assert logado.get("/api/mundo").get_json()["pessoa"]["avatar"]["corte"] == "longo"
+
+
+def test_cabecalhos_de_seguranca(cliente):
+    r = cliente.get("/")
+    assert "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert cliente.get("/saude").get_json() == {"ok": True}

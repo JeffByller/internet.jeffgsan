@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Criar conta · Como a internet funciona{% endblock %}
+{% block corpo %}
+<section class="cartao estreito">
+  <h1>Criar conta</h1>
+  <p class="sub">Leva meio minuto. Não pedimos e-mail: guarde bem o seu usuário e a senha.</p>
+  <form method="post" class="form-pilha">{{ csrf_campo() }}
+    <input type="text" name="site" class="escondido" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>Como quer ser chamado(a) <input name="nome" value="{{ f.nome or '' }}" maxlength="40" autocomplete="nickname" required autofocus placeholder="Ex.: Maria"></label>
+    <label>Usuário <span class="mini">(3 a 30: letras minúsculas, números, . _ -)</span>
+      <input name="login" value="{{ f.login or '' }}" pattern="[a-z0-9._\-]{3,30}" autocomplete="username" autocapitalize="none" required placeholder="maria.souza"></label>
+    <label>Senha <span class="mini">(pelo menos 8 caracteres)</span>
+      <input name="senha" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Repita a senha <input name="senha2" type="password" minlength="8" autocomplete="new-password" required></label>
+    <button class="botao grande">Criar conta e jogar</button>
+  </form>
+  <p class="centro">Já tem conta? <a href="{{ url_for('entrar') }}">Entrar</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Minha conta · Como a internet funciona{% endblock %}
+{% block corpo %}
+<section class="cartao estreito">
+  <h1>Minha conta</h1>
+  <p>Usuário: <b>{{ eu.login }}</b></p>
+  <h2>Trocar a senha</h2>
+  <form method="post" class="form-pilha">{{ csrf_campo() }}<input type="hidden" name="acao" value="senha">
+    <label>Senha atual <input name="senha_atual" type="password" autocomplete="current-password" required></label>
+    <label>Senha nova <input name="senha" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Repita a senha nova <input name="senha2" type="password" minlength="8" autocomplete="new-password" required></label>
+    <button class="botao">Trocar a senha</button>
+  </form>
+  <h2>Apagar a conta</h2>
+  <p class="mini">Apaga sua conta e todo o seu progresso. Não dá para desfazer.</p>
+  <form method="post" class="form-pilha">{{ csrf_campo() }}<input type="hidden" name="acao" value="apagar">
+    <label>Senha atual <input name="senha_atual" type="password" autocomplete="current-password" required></label>
+    <button class="botao perigo">Apagar minha conta</button>
+  </form>
+</section>
+{% endblock %}

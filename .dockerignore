@@ -1,0 +1,9 @@
+.git
+.env
+mundo/node_modules
+app/static/mundo
+dados
+backups
+tests
+**/__pycache__
+*.md

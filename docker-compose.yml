@@ -1,0 +1,17 @@
+services:
+  internet:
+    build: .
+    container_name: internet-jeffgsan
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no .env}
+      COOKIE_SEGURO: ${COOKIE_SEGURO:-1}       # 0 só para testar local sem HTTPS
+      ATRAS_DE_PROXY: ${ATRAS_DE_PROXY:-1}     # o Nginx do servidor fica na frente (HTTPS)
+      CADASTRO_ABERTO: ${CADASTRO_ABERTO:-1}
+    volumes:
+      - dados:/dados                           # internet.db (contas e carimbos)
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA:-8095}:8000"  # só o Nginx do host fala com ele
+    restart: unless-stopped
+
+volumes:
+  dados:

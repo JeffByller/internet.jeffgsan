@@ -1,0 +1,18 @@
+{
+  "name": "internet-jeffgsan-jogo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Jogo Como a internet funciona (Phaser 3 + TypeScript + Vite). O build vai para app/static/mundo.",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "tipos": "tsc --noEmit"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

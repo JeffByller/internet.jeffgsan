@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar · Como a internet funciona{% endblock %}
+{% block corpo %}
+<section class="cartao estreito">
+  <h1>Entrar</h1>
+  <form method="post" class="form-pilha">{{ csrf_campo() }}
+    <label>Usuário <input name="login" value="{{ login }}" autocomplete="username" autocapitalize="none" autofocus required></label>
+    <label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>
+    <button class="botao grande">Entrar</button>
+  </form>
+  {% if CADASTRO_ABERTO %}<p class="centro">Ainda não tem conta? <a href="{{ url_for('cadastro') }}">Criar conta</a></p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>Cidade · Como a internet funciona</title>
+  {% if assets %}{% for css in assets.css %}<link rel="stylesheet" href="{{ url_for('static', filename=css) }}">{% endfor %}{% endif %}
+</head>
+<body class="mundo-pagina">
+  <div id="mundo" data-urls='{"conta": "{{ url_for('conta') }}", "sair": "{{ url_for('sair') }}"}'>
+    <div class="carregando" role="status">
+      <p class="carregando-titulo">🌐 Montando a cidade…</p>
+      {% if not assets %}<p>O jogo ainda não foi compilado neste servidor (falta o build do Vite).</p>{% endif %}
+      <noscript><p>O jogo precisa de JavaScript ligado.</p></noscript>
+    </div>
+  </div>
+  {% if assets %}<script type="module" src="{{ url_for('static', filename=assets.js) }}"></script>{% endif %}
+</body>
+</html>
