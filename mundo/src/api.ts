@@ -25,5 +25,9 @@ async function chamar<T>(url: string, metodo = 'GET', corpo?: unknown): Promise<
 export const api = {
   mundo: () => chamar<DadosMundo>('/api/mundo'),
   avatar: (av: Avatar) => chamar<{ ok: boolean; avatar: Avatar }>('/api/avatar', 'POST', av),
+  /** Batida para as métricas (fire-and-forget: erro aqui nunca atrapalha o jogo). */
+  evento: (tipo: 'ping' | 'casa' | 'passeio' | 'passeio_fim' | 'fluxo' | 'estacao', detalhe = '') => {
+    chamar('/api/evento', 'POST', { tipo, detalhe }).catch(() => {});
+  },
   visita: (estacao: string, feita = true) => chamar<{ ok: boolean; visitadas: string[] }>('/api/visita', 'POST', { estacao, feita }),
 };

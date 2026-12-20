@@ -169,3 +169,28 @@ def test_cabecalhos_de_seguranca(cliente):
     assert "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
     assert r.headers["X-Content-Type-Options"] == "nosniff"
     assert cliente.get("/saude").get_json() == {"ok": True}
+
+
+def test_evento_e_metricas(logado):
+    assert logado.post("/api/evento", json={"tipo": "casa"}).status_code == 200
+    assert logado.post("/api/evento", json={"tipo": "estacao", "detalhe": "dns"}).status_code == 200
+    assert logado.post("/api/evento", json={"tipo": "fluxo", "detalhe": "<script>"}).status_code == 200
+    assert logado.post("/api/evento", json={"tipo": "ping"}).status_code == 200
+    assert logado.post("/api/evento", json={"tipo": "hack"}).status_code == 400
+    assert logado.post("/api/evento", json={"tipo": "casa"}, sem_csrf=True).status_code == 403
+    logado.post("/api/visita", json={"estacao": "casa"})
+    r = logado.get("/metricas")
+    t = r.get_data(as_text=True)
+    assert r.status_code == 200 and "text/plain" in r.headers["Content-Type"]
+    assert "internet_jogo_contas 1" in t
+    assert 'internet_jogo_ativos{janela="5m"} 1' in t
+    assert 'internet_jogo_eventos_total{tipo="estacao",detalhe="dns"} 1' in t
+    assert 'internet_jogo_eventos_total{tipo="fluxo",detalhe=""} 1' in t
+    assert 'internet_jogo_estacao_pessoas{estacao="casa"' in t
+    assert 'internet_jogo_jogador_casa{login=' in t
+    assert 'tipo="ping"' not in t and "pbkdf2" not in t and "scrypt" not in t
+
+
+def test_metricas_fechadas_para_quem_vem_pela_internet(cliente):
+    assert cliente.get("/metricas", headers={"X-Forwarded-For": "203.0.113.9"}).status_code == 404
+    assert cliente.get("/metricas", environ_base={"REMOTE_ADDR": "203.0.113.9"}).status_code == 404

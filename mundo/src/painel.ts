@@ -63,6 +63,7 @@ export function fecharPainel() {
 export function abrirEstacao(id: string) {
   const e = estado.estacao(id);
   if (!e) return;
+  api.evento('estacao', id);
   abrir(() => renderEstacao(e));
 }
 

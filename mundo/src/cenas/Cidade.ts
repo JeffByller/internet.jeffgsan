@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { TILE, T, pintarAvatar } from '../arte';
 import { montarPlanta, caminho, type Cabo, type Planta, type Predio, type TipoCabo } from '../cidade';
+import { api } from '../api';
 import { estado } from '../estado';
 import { ponte } from '../ponte';
 import type { Roteiro } from '../tipos';
@@ -217,6 +218,7 @@ export class Cidade extends Phaser.Scene {
     if (!this.sys.isActive()) return;
     this.rota = [];
     this.jogador.setVelocity(0, 0);
+    api.evento('casa');
     this.scene.launch('Casa', { depois });
     this.scene.pause();
   }

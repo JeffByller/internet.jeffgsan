@@ -32,6 +32,8 @@ async function iniciar() {
   montarPainel(raiz);
   montarHud(raiz, urls);
   montarRoteiro(raiz);
+  // "está jogando agora": uma batida por minuto com a aba visível (vira o 'ativos 5m' do Grafana)
+  setInterval(() => { if (document.visibilityState === 'visible') api.evento('ping'); }, 60_000);
   montarTour(raiz);
 
   const jogo = new Phaser.Game({

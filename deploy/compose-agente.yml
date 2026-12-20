@@ -1,0 +1,11 @@
+# Só no servidor (cloud2verteron): põe o jogo também na rede do agente de observabilidade JXT, para o vmagent
+# coletar http://internet-jeffgsan:8000/metricas e mandar para o Grafana (dash 06). Ativar no .env do servidor:
+#   COMPOSE_FILE=docker-compose.yml:deploy/compose-agente.yml
+services:
+  internet:
+    networks: [default, agente]
+
+networks:
+  agente:
+    name: jxt-obs-agent_obs-agent
+    external: true

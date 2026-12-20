@@ -67,3 +67,15 @@ Não precisa de Node nem Python no PC: tudo roda em container (`node:22-alpine`,
 ## Deploy
 
 Ver `DEPLOY.md` (Cloud Verteron 2, `/opt/internet.jeffgsan`, atrás do `nginx-landing`). Atualizar: `git pull && docker compose up -d --build` no servidor.
+
+## Métricas (Grafana JXT, dash 06)
+
+- `GET /metricas` (formato Prometheus) só responde a quem fala direto com o contêiner por uma rede interna do Docker.
+  Quem vem pela internet passa pelo Nginx, que manda `X-Forwarded-For`, e leva 404. Não pôr senha, hash nem IP ali.
+- Métricas `internet_jogo_*`: contas, ativos (5m/1h/24h/7d/30d), carimbos por estação, faixas de progresso, quem
+  terminou, eventos do jogo (`evento`: casa, passeio, passeio_fim, fluxo, estacao) e a tabela por jogador (nome e
+  usuário, só no Grafana privado). O jogo manda `ping` a cada minuto com a aba visível (vira "jogando agora").
+- No servidor, `.env` tem `COMPOSE_FILE=docker-compose.yml:deploy/compose-agente.yml`: o contêiner entra na rede
+  `jxt-obs-agent_obs-agent` e o vmagent da cloud2verteron coleta (`agent/scrape-cloud2verteron.yml` do repo
+  grafana-jxtdigital). A dash é `grafana/dashboards/06-jogo-internet.json` naquele repo.
+
