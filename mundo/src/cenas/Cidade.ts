@@ -1,17 +1,25 @@
-// A cidade: chão em tilemap, as estações, o boneco, a fibra subindo a avenida (com luz correndo), a seta para a
-// próxima estação e o passeio guiado. Andar: setas/WASD ou clique; entrar: E/Enter/Espaço ou clique no prédio.
+// A cidade: chão em tilemap, as estações (prédios e postes com caixa), o boneco, os cabos (drop, fibra nos postes,
+// backbone nas torres, cabo submarino) com luz correndo, a seta para a próxima estação e o passeio guiado.
+// Andar: setas/WASD ou clique; entrar: E/Enter/Espaço ou clique. A casa abre a cena Casa (por dentro).
 import Phaser from 'phaser';
-import { TILE, T, TOPO_POSTE, pintarAvatar } from '../arte';
-import { AV, montarPlanta, caminho, type Planta, type Predio } from '../cidade';
+import { TILE, T, pintarAvatar } from '../arte';
+import { montarPlanta, caminho, type Cabo, type Planta, type Predio, type TipoCabo } from '../cidade';
 import { estado } from '../estado';
 import { ponte } from '../ponte';
-import type { Passeio } from '../tipos';
+import type { Roteiro } from '../tipos';
 
 const VELOCIDADE = 120;          // px por segundo (teclado)
 const PILOTO = 260;              // indo sozinho até um prédio (clique ou "Ir até lá")
 const PERTO = 26;                // distância da porta para poder entrar
 
-interface Visual { predio: Predio; img: Phaser.GameObjects.Image; selo: Phaser.GameObjects.Image }
+interface Visual { predio: Predio; img: Phaser.GameObjects.Image; selo: Phaser.GameObjects.Image; rotulo: Phaser.GameObjects.Text }
+const CABO: Record<TipoCabo, { cor: number; w: number; sag: number; pulso: number; tracejado?: boolean }> = {
+  drop: { cor: 0xf4f4f4, w: 1, sag: 4, pulso: 0xffd23f },
+  fibra: { cor: 0x1f1f24, w: 1.5, sag: 6, pulso: 0xffd23f },
+  backbone: { cor: 0x2d3a8c, w: 2, sag: 10, pulso: 0x9fd8ff },
+  chao: { cor: 0xf28c28, w: 2, sag: 0, pulso: 0xffd23f, tracejado: true },
+  submarino: { cor: 0x16324f, w: 2, sag: 0, pulso: 0x9fd8ff, tracejado: true },
+};
 interface Trajeto { pts: Phaser.Math.Vector2[]; acum: number[]; total: number }
 
 function trajeto(pts: Phaser.Math.Vector2[]): Trajeto {
@@ -42,12 +50,12 @@ export class Cidade extends Phaser.Scene {
   private olhando: 'frente' | 'costas' | 'lado' = 'frente';
   private visao = false;
   private pulsos: { tr: Trajeto; t: number; vel: number; img: Phaser.GameObjects.Image }[] = [];
-  private passeio: { p: Passeio; i: number; pacote: Phaser.GameObjects.Image; anel: Phaser.GameObjects.Image; andando: boolean; tween?: Phaser.Tweens.Tween } | null = null;
+  private passeio: { p: Roteiro; i: number; pacote: Phaser.GameObjects.Image; anel: Phaser.GameObjects.Image; andando: boolean; tween?: Phaser.Tweens.Tween } | null = null;
 
   constructor() { super('Cidade'); }
 
   create() {
-    this.planta = montarPlanta(estado.dados.estacoes);
+    this.planta = montarPlanta();
     const p = this.planta;
     const Wpx = p.largura * TILE, Hpx = p.altura * TILE;
 
@@ -105,15 +113,11 @@ export class Cidade extends Phaser.Scene {
       this.caminharAte({ x: ptr.worldX, y: ptr.worldY });
     });
 
-    ponte.irPara = id => {
-      const pr = ponte.predios.get(id);
-      if (!pr) return;
-      if (this.visao) this.alternarVisao();
-      this.caminharAte(pr.porta, () => this.entrar(pr));
-    };
+    ponte.irParaEstacao = id => this.irParaEstacao(id);
+    ponte.casa.entrar = depois => this.entrarNaCasa(depois);
     ponte.celebrar = id => this.celebrar(id);
     ponte.festa = () => this.festa();
-    ponte.passeio = { iniciar: ps => this.iniciarPasseio(ps), proximo: () => this.proximoPasso(), sair: () => this.sairPasseio() };
+    ponte.roteiro = { iniciar: r => this.iniciarPasseio(r), proximo: () => this.proximoPasso(), sair: () => this.sairPasseio() };
     ponte.repintarAvatar = () => pintarAvatar(this, 'boneco-pessoa', estado.dados.pessoa.avatar);
     ponte.alternarVisao = () => this.alternarVisao();
     estado.ouvir(() => this.atualizarSelos());
@@ -121,41 +125,52 @@ export class Cidade extends Phaser.Scene {
   }
 
   private rotulo(x: number, y: number, texto: string) {
-    this.add.text(x, y, texto, {
+    return this.add.text(x, y, texto, {
       fontFamily: 'system-ui, sans-serif', fontSize: '8px', fontStyle: 'bold', color: '#2b2140',
       backgroundColor: '#ffffffdd', padding: { x: 3, y: 1 },
     }).setResolution(4).setOrigin(0.5, 1).setDepth(8000);
   }
 
-  /** Postes com a fibra subindo a avenida até a nuvem e o cabo submarino até o mar, com pulsos de luz. */
+  /** Postes, torres e cabos (aéreos com barriga; no chão tracejados), com pulsos de luz correndo. */
   private desenharRede() {
     const p = this.planta;
-    const g = this.add.graphics().setDepth(7000);
-    const topos = p.postes.map(pt => new Phaser.Math.Vector2(pt.x, pt.y - TOPO_POSTE));
-    for (const pt of p.postes) this.add.image(pt.x, pt.y, 'poste').setOrigin(0.5, 1).setDepth(pt.y);
-    g.lineStyle(1.5, 0x1f1f24, 1);
-    for (let i = 1; i < topos.length; i++) {
-      const a = topos[i - 1], b = topos[i];
-      const curva = new Phaser.Curves.QuadraticBezier(a, new Phaser.Math.Vector2((a.x + b.x) / 2, (a.y + b.y) / 2 + 6), b);
-      curva.draw(g, 12);
+    for (const pt of p.postes) this.add.image(pt.x, pt.y, pt.tipo).setOrigin(0.5, 1).setDepth(pt.y);
+    for (const c of p.cabos) this.desenharCabo(c);
+  }
+
+  private desenharCabo(c: Cabo) {
+    const e = CABO[c.tipo];
+    const g = this.add.graphics().setDepth(e.sag ? 7000 : -5);
+    g.lineStyle(e.w, e.cor, e.tracejado ? 0.7 : 1);
+    const pts: Phaser.Math.Vector2[] = [];
+    for (let i = 1; i < c.pts.length; i++) {
+      const a = new Phaser.Math.Vector2(c.pts[i - 1].x, c.pts[i - 1].y), b = new Phaser.Math.Vector2(c.pts[i].x, c.pts[i].y);
+      const curva = new Phaser.Curves.QuadraticBezier(a, new Phaser.Math.Vector2((a.x + b.x) / 2, (a.y + b.y) / 2 + e.sag), b);
+      const seg = curva.getPoints(e.sag ? 10 : 1);
+      if (e.tracejado) for (let k = 0; k < seg.length - 1; k++) this.tracejar(g, seg[k], seg[k + 1]);
+      else curva.draw(g, 10);
+      pts.push(...(i === 1 ? seg : seg.slice(1)));
     }
-    const sub = p.submarino.map(pt => new Phaser.Math.Vector2(pt.x, pt.y));
-    const gs = this.add.graphics().setDepth(-5);
-    gs.lineStyle(2, 0x16324f, 0.7);
-    for (let i = 1; i < sub.length; i++) gs.lineBetween(sub[i - 1].x, sub[i - 1].y, sub[i].x, sub[i].y);
     if (estado.calmo) return;
-    for (const [pts, cor, n] of [[topos, 0xffd23f, 4], [sub, 0x9fd8ff, 2]] as const) {
-      const tr = trajeto([...pts]);
-      for (let i = 0; i < n; i++)
-        this.pulsos.push({ tr, t: (tr.total / n) * i, vel: 70, img: this.add.image(0, 0, 'pulso').setTint(cor).setDepth(7001) });
+    const tr = trajeto(pts);
+    const n = Math.max(1, Math.round(tr.total / 260));
+    for (let i = 0; i < n; i++)
+      this.pulsos.push({ tr, t: (tr.total / n) * i, vel: 70, img: this.add.image(0, 0, 'pulso').setTint(e.pulso).setDepth(7001) });
+  }
+
+  private tracejar(g: Phaser.GameObjects.Graphics, a: Phaser.Math.Vector2, b: Phaser.Math.Vector2) {
+    const d = a.distance(b), passos = Math.floor(d / 8);
+    for (let k = 0; k < passos; k++) {
+      const p = a.clone().lerp(b, k / passos), q = a.clone().lerp(b, Math.min(1, (k + 0.5) / passos));
+      g.lineBetween(p.x, p.y, q.x, q.y);
     }
   }
 
   private criarPredio(pr: Predio) {
-    const img = this.add.image(pr.x, pr.y, `predio-${pr.estilo}`).setOrigin(0.5, 1).setDepth(pr.y);
+    const img = this.add.image(pr.x, pr.y, pr.poste ?? `predio-${pr.estilo}`).setOrigin(0.5, 1).setDepth(pr.y);
     const alto = img.height;
-    this.add.text(pr.x, pr.y - 25, pr.icone, { fontSize: '8px' }).setResolution(4).setOrigin(0.5).setDepth(pr.y + 1);
-    this.rotulo(pr.x, pr.y - alto - 1, pr.nome);
+    if (!pr.poste) this.add.text(pr.x, pr.y - 25, pr.icone, { fontSize: '8px' }).setResolution(4).setOrigin(0.5).setDepth(pr.y + 1);
+    const rotulo = this.rotulo(pr.x, pr.y - alto - 1, pr.nome);
     const selo = this.add.image(pr.x + 24, pr.y - alto - 6, 'balao-feito').setDepth(9000).setVisible(false);
     img.setInteractive({ useHandCursor: true }).on('pointerdown',
       (_: unknown, __: unknown, ___: unknown, ev: Phaser.Types.Input.EventData) => {
@@ -165,42 +180,75 @@ export class Cidade extends Phaser.Scene {
         this.caminharAte(pr.porta, () => this.entrar(pr));
       });
     ponte.predios.set(pr.id, pr);
-    this.visuais.set(pr.id, { predio: pr, img, selo });
+    this.visuais.set(pr.id, { predio: pr, img, selo, rotulo });
   }
 
-  /** Selo verde em cima das estações já carimbadas. */
+  /** Selo verde nas estações já carimbadas; a casa mostra quantas de dentro já foram. */
   private atualizarSelos() {
-    for (const v of this.visuais.values()) v.selo.setVisible(estado.visitou(v.predio.id));
+    const c = estado.casa();
+    for (const v of this.visuais.values()) {
+      if (v.predio.id === 'casa') {
+        v.selo.setVisible(c.total > 0 && c.feitas === c.total);
+        v.rotulo.setText(`${v.predio.nome} · ${c.feitas}/${c.total}`);
+      } else v.selo.setVisible(estado.visitou(v.predio.estacao));
+    }
+  }
+
+  /** Prédio onde a estação fica (as de dentro da casa ficam na casa). */
+  private predioDa(estacao: string): Predio | undefined {
+    const e = estado.estacao(estacao);
+    if (!e) return undefined;
+    if (e.onde === 'casa') return ponte.predios.get('casa');
+    return [...ponte.predios.values()].find(p => p.estacao === estacao);
+  }
+
+  private irParaEstacao(id: string) {
+    const e = estado.estacao(id);
+    if (!e) return;
+    if (e.onde === 'casa' && ponte.casa.ativa) { ponte.casa.irAte(id); return; }
+    if (ponte.casa.ativa) ponte.casa.sair();
+    const pr = this.predioDa(id);
+    if (!pr) return;
+    if (this.visao) this.alternarVisao();
+    this.caminharAte(pr.porta, () => (e.onde === 'casa' ? this.entrarNaCasa(id) : this.entrar(pr)));
+  }
+
+  private entrarNaCasa(depois?: string) {
+    if (!this.sys.isActive()) return;
+    this.rota = [];
+    this.jogador.setVelocity(0, 0);
+    this.scene.launch('Casa', { depois });
+    this.scene.pause();
   }
 
   // ---------------------------------------------------------------- passeio guiado
 
   private centro(id: string) {
     const pr = ponte.predios.get(id);
-    return pr ? new Phaser.Math.Vector2(pr.x, pr.y - 30) : null;
+    return pr ? new Phaser.Math.Vector2(pr.x, pr.y - (pr.poste ? 34 : 30)) : null;
   }
 
-  /** O pacote sai da porta, anda pela avenida e entra na porta da próxima estação. */
+  /** O pacote sai da porta, anda pelas ruas (A*) e entra na porta do próximo lugar. */
   private trajetoEntre(a: string, b: string): Trajeto {
     const pa = ponte.predios.get(a)!, pb = ponte.predios.get(b)!;
-    const x = AV * TILE;
-    const V = (px: number, py: number) => new Phaser.Math.Vector2(px, py);
-    return trajeto([this.centro(a)!, V(pa.porta.x, pa.porta.y), V(x, pa.porta.y), V(x, pb.porta.y), V(pb.porta.x, pb.porta.y), this.centro(b)!]);
+    const t = (p: { x: number; y: number }) => ({ x: Math.floor(p.x / TILE), y: Math.floor(p.y / TILE) });
+    const meio = caminho(this.planta.livre, t(pa.porta), t(pb.porta)).map(q => new Phaser.Math.Vector2(q.x, q.y));
+    return trajeto([this.centro(a)!, new Phaser.Math.Vector2(pa.porta.x, pa.porta.y), ...meio, this.centro(b)!]);
   }
 
-  private iniciarPasseio(ps: Passeio) {
+  private iniciarPasseio(r: Roteiro) {
     this.sairPasseio(false);
-    const passos = ps.passos.filter(s => ponte.predios.has(s.estacao));
+    const passos = r.passos.filter(s => ponte.predios.has(s.onde));
     if (passos.length < 2) return;
     if (this.visao) this.alternarVisao();
     this.rota = [];
     this.jogador.setVelocity(0, 0);
     ponte.bloqueado = true;
-    const c = this.centro(passos[0].estacao)!;
+    const c = this.centro(passos[0].onde)!;
     const anel = this.add.image(c.x, c.y, 'alvo').setScale(2.5).setDepth(9700);
     const pacote = this.add.image(c.x, c.y, 'pacote').setDepth(9701);
     if (!estado.calmo) this.tweens.add({ targets: anel, scale: 3.4, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
-    this.passeio = { p: { ...ps, passos }, i: 0, pacote, anel, andando: false };
+    this.passeio = { p: { ...r, passos }, i: 0, pacote, anel, andando: false };
     this.cameras.main.startFollow(pacote, true, estado.calmo ? 1 : 0.08, estado.calmo ? 1 : 0.08);
     this.mostrarPasso();
   }
@@ -208,18 +256,18 @@ export class Cidade extends Phaser.Scene {
   private mostrarPasso() {
     const p = this.passeio!;
     const s = p.p.passos[p.i];
-    ponte.aoPasso(p.i, p.p.passos.length, ponte.predios.get(s.estacao)?.nome ?? s.estacao, s.texto);
+    ponte.aoPasso(p.i, p.p.passos.length, ponte.predios.get(s.onde)?.nome ?? s.onde, s.texto);
   }
 
   private proximoPasso() {
     const p = this.passeio;
     if (!p || p.andando) return;
     if (p.i >= p.p.passos.length - 1) { this.sairPasseio(true, true); return; }
-    const tr = this.trajetoEntre(p.p.passos[p.i].estacao, p.p.passos[p.i + 1].estacao);
+    const tr = this.trajetoEntre(p.p.passos[p.i].onde, p.p.passos[p.i + 1].onde);
     const chegar = () => {
       p.andando = false;
       p.i++;
-      const c = this.centro(p.p.passos[p.i].estacao)!;
+      const c = this.centro(p.p.passos[p.i].onde)!;
       p.anel.setPosition(c.x, c.y);
       this.mostrarPasso();
     };
@@ -232,7 +280,7 @@ export class Cidade extends Phaser.Scene {
     p.andando = true;
     const obj = { d: 0 };
     p.tween = this.tweens.add({
-      targets: obj, d: tr.total, duration: Math.max(600, (tr.total / 240) * 1000), ease: 'Sine.easeInOut',
+      targets: obj, d: tr.total, duration: Math.max(600, (tr.total / 320) * 1000), ease: 'Sine.easeInOut',
       onUpdate: () => { const v = pontoEm(tr, obj.d); p.pacote.setPosition(v.x, v.y); },
       onComplete: chegar,
     });
@@ -248,7 +296,7 @@ export class Cidade extends Phaser.Scene {
     this.passeio = null;
     this.cameras.main.startFollow(this.jogador, true, estado.calmo ? 1 : 0.12, estado.calmo ? 1 : 0.12);
     ponte.bloqueado = false;
-    if (avisar) ponte.aoFimPasseio(completo);
+    if (avisar) ponte.aoFimRoteiro(completo);
   }
 
   // ---------------------------------------------------------------- efeitos
@@ -267,8 +315,9 @@ export class Cidade extends Phaser.Scene {
       });
   }
 
-  private celebrar(id: string) {
-    const v = this.visuais.get(id);
+  private celebrar(estacao: string) {
+    const pr = this.predioDa(estacao);
+    const v = pr ? this.visuais.get(pr.id) : undefined;
     if (!v || estado.calmo) return;
     const em = this.add.particles(v.predio.x, v.predio.y - 40, 'ponto', {
       speed: { min: 50, max: 140 }, angle: { min: 200, max: 340 }, lifespan: 900, gravityY: 180, scale: { start: 1, end: 0 },
@@ -321,7 +370,8 @@ export class Cidade extends Phaser.Scene {
   private entrar(pr: Predio) {
     this.rota = [];
     this.jogador.setVelocity(0, 0);
-    ponte.abrirPredio(pr);
+    if (pr.id === 'casa') this.entrarNaCasa();
+    else ponte.abrirEstacao(pr.estacao);
   }
 
   update(_t: number, delta: number) {
@@ -381,14 +431,15 @@ export class Cidade extends Phaser.Scene {
     }
     if (melhor !== this.perto) {
       this.perto = melhor;
-      if (melhor) this.aviso.setText(`E · Entrar: ${melhor.nome}${estado.visitou(melhor.id) ? ' ✓' : ''}`);
+      if (melhor) this.aviso.setText(melhor.id === 'casa' ? 'E · Entrar na sua casa'
+        : `E · ${melhor.poste ? 'Ver' : 'Entrar'}: ${melhor.nome}${estado.visitou(melhor.estacao) ? ' ✓' : ''}`);
       this.aviso.setVisible(!!melhor);
     }
     if (this.perto) this.aviso.setPosition(j.x, j.y + 3);
 
     // seta: aponta para a próxima estação sem carimbo quando ela está longe
     const prox = estado.proxima();
-    const pr = prox ? ponte.predios.get(prox.id) : undefined;
+    const pr = prox ? this.predioDa(prox.id) : undefined;
     if (pr && !this.passeio && Math.hypot(pr.porta.x - j.x, pr.porta.y - j.y) > 140) {
       const ang = Phaser.Math.Angle.Between(j.x, j.y - 8, pr.porta.x, pr.porta.y);
       this.seta.setVisible(true).setPosition(j.x + Math.cos(ang) * 22, j.y - 8 + Math.sin(ang) * 22).setRotation(ang + Math.PI / 2);

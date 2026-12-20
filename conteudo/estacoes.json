@@ -3,38 +3,122 @@
     {
       "id": "casa",
       "ordem": 1,
-      "nome": "Sua casa",
+      "onde": "casa",
+      "nome": "A rede da sua casa",
       "icone": "🏠",
-      "resumo": "O roteador é a porta da sua casa para a internet.",
+      "resumo": "Dentro de casa, todos os aparelhos conversam com o roteador: é a rede local.",
       "texto": [
-        "Na sua casa, celular, TV e computador se ligam a um aparelho chamado roteador. Uns conversam com ele pelo ar, pelo Wi-Fi. Outros usam um cabo de rede, que costuma ser mais estável.",
-        "O roteador é a porta da casa: tudo o que vai para a internet, ou chega dela, passa por ele. E ele sabe para qual aparelho entregar cada resposta.",
-        "Do lado de fora, o roteador se liga ao provedor de internet, quase sempre por uma fibra óptica que chega até a casa. Muitas vezes o aparelho da fibra e o roteador vêm juntos numa caixinha só."
+        "A rede da sua casa tem um nome: rede local, ou LAN. Celular, TV, notebook e impressora se ligam ao roteador, uns pelo Wi-Fi, outros por cabo.",
+        "Dentro de casa, os aparelhos conversam entre si sem sair para a rua. Por exemplo: o notebook manda um documento para a impressora e tudo fica aqui dentro.",
+        "O que é da internet sai pelo roteador, passa pela ONT e segue pela fibra até a rua. Ande pela casa e veja cada aparelho e a mensagem andando pelos cabos e pelo ar."
+      ],
+      "analogia": "É como uma casa com um corredor central: os cômodos se falam pelo corredor, e só uma porta dá para a rua.",
+      "atores": [
+        {"id": "celular", "nome": "Celular", "icone": "📱"},
+        {"id": "impressora", "nome": "Impressora", "icone": "🖨️"},
+        {"id": "roteador", "nome": "Roteador", "icone": "📶"},
+        {"id": "rua", "nome": "Fibra para a rua", "icone": "🧵"}
+      ],
+      "passos": [
+        {"de": "celular", "para": "roteador", "msg": "Imprimir foto", "texto": "O celular manda a foto pelo Wi-Fi até o roteador."},
+        {"de": "roteador", "para": "impressora", "msg": "Foto", "texto": "O roteador entrega para a impressora. Isso não saiu de casa: é a rede local."},
+        {"de": "celular", "para": "roteador", "msg": "Abrir site", "texto": "Agora o celular quer um site. O roteador percebe que o destino não está em casa."},
+        {"de": "roteador", "para": "rua", "msg": "Para fora", "texto": "Então o pedido sai pela ONT e pela fibra, rumo ao provedor."},
+        {"de": "rua", "para": "roteador", "msg": "Página", "texto": "A resposta volta pela fibra e o roteador entrega ao celular que pediu."}
+      ],
+      "curiosidade": "LAN vem do inglês Local Area Network: rede de área local."
+    },
+    {
+      "id": "ont",
+      "ordem": 2,
+      "onde": "casa",
+      "nome": "ONT",
+      "icone": "💡",
+      "resumo": "A caixinha onde a fibra do provedor chega: transforma luz em sinal elétrico.",
+      "texto": [
+        "A fibra óptica do provedor entra na casa e termina num aparelho chamado ONT. Na fibra, a informação viaja como pulsos de luz.",
+        "A ONT traduz a luz em sinal elétrico, que o roteador e os aparelhos entendem. E faz o contrário com o que sai de casa: transforma em luz de novo.",
+        "Ela tem luzinhas que ajudam no dia a dia. Uma luz vermelha escrita LOS quer dizer que a luz da fibra não está chegando: pode ser fibra rompida ou desconectada. Aí é com o provedor."
+      ],
+      "analogia": "É como um tradutor na porta de casa: lá fora se fala em luz, aqui dentro em eletricidade.",
+      "atores": [
+        {"id": "fibra", "nome": "Fibra da rua", "icone": "🧵"},
+        {"id": "ont", "nome": "ONT", "icone": "💡"},
+        {"id": "roteador", "nome": "Roteador", "icone": "📶"}
+      ],
+      "passos": [
+        {"de": "fibra", "para": "ont", "msg": "Pulsos de luz", "texto": "A resposta da internet chega como luz dentro da fibra."},
+        {"de": "ont", "para": "roteador", "msg": "Sinal elétrico", "texto": "A ONT transforma a luz em sinal elétrico e passa pelo cabo ao roteador."},
+        {"de": "roteador", "para": "ont", "msg": "Pedido", "texto": "Um pedido novo sai do roteador como sinal elétrico."},
+        {"de": "ont", "para": "fibra", "msg": "Vira luz", "texto": "A ONT transforma o pedido em luz e manda pela fibra até a rua."}
+      ],
+      "curiosidade": "ONT quer dizer Optical Network Terminal, ou terminal de rede óptica. Em muitas casas, ONT e roteador vêm numa caixa só."
+    },
+    {
+      "id": "roteador",
+      "ordem": 3,
+      "onde": "casa",
+      "nome": "Roteador",
+      "icone": "📶",
+      "resumo": "O porteiro da casa: liga a rede de dentro à internet e sabe a quem entregar.",
+      "texto": [
+        "O roteador é o porteiro da casa. Tudo o que vai para a internet, ou chega dela, passa por ele. Ele decide o que fica dentro de casa e o que vai para fora.",
+        "Ele também faz o NAT: todos os aparelhos saem para a internet com um único endereço da casa. O roteador anota quem pediu o quê e entrega cada resposta ao aparelho certo.",
+        "Na maioria das casas, o roteador ainda faz outros papéis: distribui os endereços (DHCP) e cria a rede Wi-Fi. Por isso parece um aparelho só, mas faz várias coisas."
       ],
       "analogia": "É como a portaria de um prédio: toda encomenda entra e sai por ela, e o porteiro sabe em qual apartamento entregar.",
       "atores": [
         {"id": "celular", "nome": "Celular", "icone": "📱"},
+        {"id": "tv", "nome": "TV", "icone": "📺"},
         {"id": "roteador", "nome": "Roteador", "icone": "📶"},
         {"id": "internet", "nome": "Internet", "icone": "🌐"}
       ],
       "passos": [
         {"de": "celular", "para": "roteador", "msg": "Quero um vídeo", "texto": "O celular manda o pedido pelo Wi-Fi até o roteador."},
-        {"de": "roteador", "para": "internet", "msg": "Pedido", "texto": "O roteador leva o pedido para fora de casa, rumo à internet."},
-        {"de": "internet", "para": "roteador", "msg": "Vídeo", "texto": "A resposta volta e chega primeiro no roteador."},
-        {"de": "roteador", "para": "celular", "msg": "Seu vídeo", "texto": "O roteador lembra quem pediu e entrega o vídeo ao celular certo."}
+        {"de": "tv", "para": "roteador", "msg": "Quero um filme", "texto": "Ao mesmo tempo, a TV pede um filme pelo cabo."},
+        {"de": "roteador", "para": "internet", "msg": "Dois pedidos", "texto": "O roteador manda os dois pedidos para fora com o mesmo endereço da casa e anota quem pediu cada um."},
+        {"de": "internet", "para": "roteador", "msg": "Respostas", "texto": "As respostas voltam para o endereço da casa."},
+        {"de": "roteador", "para": "celular", "msg": "Seu vídeo", "texto": "Pela anotação, o roteador entrega o vídeo ao celular, e o filme à TV."}
+      ],
+      "curiosidade": "Endereços como 192.168.0.1 são privados: milhões de casas usam o mesmo número sem conflito, porque eles não saem para a internet."
+    },
+    {
+      "id": "wifi",
+      "ordem": 4,
+      "onde": "casa",
+      "nome": "Wi-Fi",
+      "icone": "🛜",
+      "resumo": "Rede sem fio por ondas de rádio. Paredes e distância deixam o sinal mais fraco.",
+      "texto": [
+        "Wi-Fi é a rede sem fio. Os dados viajam pelo ar em ondas de rádio, entre o aparelho e o roteador (ou um ponto de acesso).",
+        "Há duas faixas comuns. A de 2,4 GHz alcança mais longe e atravessa melhor as paredes, mas é mais lenta. A de 5 GHz é mais rápida, mas alcança menos.",
+        "Paredes, espelhos, água e distância enfraquecem o sinal. Numa casa grande, vale pôr um ponto de acesso ligado por cabo ao roteador, como o deste quarto, ou um repetidor."
+      ],
+      "analogia": "É como conversar em voz alta pela casa: de perto se ouve bem; atrás de várias paredes, a voz chega fraca.",
+      "atores": [
+        {"id": "notebook", "nome": "Notebook", "icone": "💻"},
+        {"id": "ap", "nome": "Ponto de acesso", "icone": "🛜"},
+        {"id": "roteador", "nome": "Roteador", "icone": "📶"}
+      ],
+      "passos": [
+        {"de": "notebook", "para": "ap", "msg": "Pelo ar", "texto": "O notebook, no quarto, fala pelo Wi-Fi com o ponto de acesso que está perto dele."},
+        {"de": "ap", "para": "roteador", "msg": "Pelo cabo", "texto": "O ponto de acesso leva o pedido por cabo até o roteador, sem perder sinal no caminho."},
+        {"de": "roteador", "para": "ap", "msg": "Resposta", "texto": "A resposta volta pelo cabo."},
+        {"de": "ap", "para": "notebook", "msg": "Pelo ar", "texto": "E chega ao notebook pelo ar, com sinal forte porque o ponto de acesso está perto."}
       ],
       "curiosidade": "O Wi-Fi usa ondas de rádio, da mesma família das ondas de uma rádio FM, só que em outras frequências."
     },
     {
       "id": "dhcp",
-      "ordem": 2,
+      "ordem": 5,
+      "onde": "casa",
       "nome": "DHCP",
       "icone": "🎟️",
       "resumo": "Chegou na rede? Você ganha um endereço automático, emprestado por um tempo.",
       "texto": [
         "Todo aparelho precisa de um endereço (o IP) para conversar na rede. Ninguém digita isso à mão: quando você conecta no Wi-Fi, o aparelho pede um endereço e recebe sozinho. Quem cuida disso é o DHCP.",
         "É uma conversa de quatro falas. O aparelho grita para a rede: \"alguém me dá um endereço?\". O DHCP oferece: \"pode usar este\". O aparelho responde: \"quero esse!\". E o DHCP confirma: \"combinado, é seu\".",
-        "Em casa, quem faz o papel de DHCP é o próprio roteador. Junto com o endereço, ele também conta ao aparelho qual é a saída para a internet e qual DNS usar.",
+        "Em casa, quem faz o papel de DHCP é o próprio roteador. Junto com o endereço, ele conta ao aparelho qual é a saída para a internet e qual DNS usar.",
         "O endereço é emprestado por um tempo. Antes de o prazo acabar, o aparelho pede para renovar. Se ele sair da rede e não voltar, o endereço fica livre para outro."
       ],
       "analogia": "É como a recepção de um hotel: você chega, pede um quarto, recebe uma chave e devolve quando vai embora.",
@@ -44,7 +128,7 @@
       ],
       "passos": [
         {"de": "celular", "para": "roteador", "msg": "Discover", "texto": "O celular chega e grita para a rede inteira: \"alguém me dá um endereço?\""},
-        {"de": "roteador", "para": "celular", "msg": "Offer 192.168.0.10", "texto": "O roteador oferece: \"pode usar o 192.168.0.10\"."},
+        {"de": "roteador", "para": "celular", "msg": "Offer .0.10", "texto": "O roteador oferece: \"pode usar o 192.168.0.10\"."},
         {"de": "celular", "para": "roteador", "msg": "Request", "texto": "O celular aceita: \"quero esse endereço, por favor\"."},
         {"de": "roteador", "para": "celular", "msg": "Ack: é seu!", "texto": "O roteador confirma e empresta o endereço por um tempo. Pronto, o celular já pode navegar."}
       ],
@@ -52,7 +136,8 @@
     },
     {
       "id": "ip-fixo",
-      "ordem": 3,
+      "ordem": 6,
+      "onde": "casa",
       "nome": "IP estático",
       "icone": "📌",
       "resumo": "Endereço posto à mão, que não muda. Bom para impressora, câmera e servidor.",
@@ -78,63 +163,37 @@
       "curiosidade": "Muitos roteadores têm a \"reserva de DHCP\": o aparelho continua no automático, mas recebe sempre o mesmo endereço."
     },
     {
-      "id": "dns",
-      "ordem": 4,
-      "nome": "DNS",
-      "icone": "📒",
-      "resumo": "A agenda de contatos da internet: troca o nome do site pelo número IP.",
-      "texto": [
-        "Computadores se encontram por números (os endereços IP). Pessoas preferem nomes, como example.com. O DNS é quem traduz o nome no número.",
-        "Quando você digita um site, o aparelho pergunta ao servidor DNS: \"qual é o número do example.com?\". Se o servidor não souber, ele pergunta a outros servidores DNS até achar quem sabe.",
-        "A resposta fica guardada por um tempo. Isso é o cache. Na próxima visita, a resposta sai na hora, sem perguntar de novo."
-      ],
-      "analogia": "É como a agenda do celular: você procura \"Vó\" e o celular disca o número por você.",
-      "atores": [
-        {"id": "computador", "nome": "Computador", "icone": "💻"},
-        {"id": "dns", "nome": "Servidor DNS", "icone": "📒"},
-        {"id": "dono", "nome": "DNS do example.com", "icone": "📖"},
-        {"id": "site", "nome": "Site example.com", "icone": "🖥️"}
-      ],
-      "passos": [
-        {"de": "computador", "para": "dns", "msg": "example.com?", "texto": "O computador pergunta ao servidor DNS qual é o número do example.com."},
-        {"de": "dns", "para": "dono", "msg": "example.com?", "texto": "O servidor DNS não tem a resposta guardada e pergunta a quem cuida desse nome."},
-        {"de": "dono", "para": "dns", "msg": "203.0.113.25", "texto": "Quem cuida do nome responde com o número."},
-        {"de": "dns", "para": "computador", "msg": "203.0.113.25", "texto": "O servidor DNS repassa a resposta e guarda uma cópia (cache) para as próximas vezes."},
-        {"de": "computador", "para": "site", "msg": "Abrir página", "texto": "Agora, com o número na mão, o computador vai direto ao site."},
-        {"de": "site", "para": "computador", "msg": "Página", "texto": "O site manda a página e ela aparece na tela."}
-      ],
-      "curiosidade": "Um mesmo nome pode ter um endereço IPv4 e um IPv6 ao mesmo tempo: são dois registros diferentes no DNS."
-    },
-    {
       "id": "vlan",
-      "ordem": 5,
+      "ordem": 7,
+      "onde": "casa",
       "nome": "VLAN",
       "icone": "🚪",
-      "resumo": "Várias redes separadas dentro do mesmo equipamento e do mesmo cabo.",
+      "resumo": "Várias redes separadas dentro do mesmo switch e do mesmo cabo.",
       "texto": [
         "VLAN quer dizer rede local virtual. Ela divide um mesmo switch (ou roteador) em redes separadas, que não se enxergam, mesmo usando os mesmos cabos.",
-        "Exemplo em casa: a rede das visitas navega na internet, mas não vê o computador nem as câmeras da família. Numa empresa, cada setor pode ter a sua VLAN.",
+        "Exemplo nesta casa: a TV e a rede das visitas ficam numa VLAN; a impressora e o notebook da família, em outra. A TV navega na internet, mas não vê a impressora.",
         "Quando um cabo leva várias VLANs juntas, cada pacote ganha uma etiqueta com o número da sua VLAN. Assim o equipamento do outro lado sabe para qual rede ele vai."
       ],
       "analogia": "É como um prédio com crachá: todos usam a mesma entrada, mas cada crachá só abre o seu andar.",
       "atores": [
-        {"id": "familia", "nome": "Celular da família", "icone": "👨‍👩‍👧"},
-        {"id": "visita", "nome": "Celular da visita", "icone": "🧳"},
-        {"id": "switch", "nome": "Roteador / switch", "icone": "🔀"},
+        {"id": "tv", "nome": "TV (VLAN 20)", "icone": "📺"},
+        {"id": "switch", "nome": "Switch", "icone": "🔀"},
+        {"id": "impressora", "nome": "Impressora (VLAN 10)", "icone": "🖨️"},
         {"id": "internet", "nome": "Internet", "icone": "🌐"}
       ],
       "passos": [
-        {"de": "visita", "para": "switch", "msg": "VLAN visitas", "texto": "O celular da visita entra na rede de visitas."},
-        {"de": "switch", "para": "internet", "msg": "Pode navegar", "texto": "A rede de visitas tem saída para a internet normalmente."},
-        {"de": "visita", "para": "switch", "msg": "Ver as câmeras?", "texto": "A visita tenta acessar os aparelhos da família."},
-        {"de": "switch", "para": "visita", "msg": "Outra rede: não", "texto": "O equipamento bloqueia: as câmeras estão em outra VLAN."},
-        {"de": "familia", "para": "switch", "msg": "VLAN família", "texto": "O celular da família está na rede da família e vê os aparelhos de casa."}
+        {"de": "tv", "para": "switch", "msg": "Quero um filme", "texto": "A TV, na VLAN 20, pede um filme."},
+        {"de": "switch", "para": "internet", "msg": "Pode passar", "texto": "A VLAN 20 tem saída para a internet: o switch manda o pedido para o roteador e dali para fora."},
+        {"de": "tv", "para": "switch", "msg": "Ver impressora?", "texto": "A TV tenta falar com a impressora."},
+        {"de": "switch", "para": "tv", "msg": "Outra rede: não", "texto": "O switch não entrega: a impressora está na VLAN 10, outra rede."},
+        {"de": "impressora", "para": "switch", "msg": "VLAN 10", "texto": "A impressora segue atendendo só quem está na rede da família."}
       ],
       "curiosidade": "O número de uma VLAN vai de 1 a 4094, e a etiqueta que vai no pacote segue um padrão chamado 802.1Q."
     },
     {
       "id": "enderecos",
-      "ordem": 6,
+      "ordem": 8,
+      "onde": "casa",
       "nome": "IPv4 e IPv6",
       "icone": "🔢",
       "resumo": "Os endereços da internet: o IPv4 acabou e o IPv6 tem de sobra.",
@@ -145,99 +204,272 @@
       ],
       "analogia": "É como um prédio com ramais: lá dentro cada sala tem seu ramal, mas para fora todos ligam pelo mesmo número da portaria.",
       "atores": [
-        {"id": "notebook", "nome": "Notebook 192.168.0.10", "icone": "💻"},
+        {"id": "notebook", "nome": "Notebook", "icone": "💻"},
         {"id": "roteador", "nome": "Roteador (NAT)", "icone": "📶"},
         {"id": "site", "nome": "Site", "icone": "🖥️"}
       ],
       "passos": [
         {"de": "notebook", "para": "roteador", "msg": "De 192.168.0.10", "texto": "O notebook manda o pedido com seu endereço privado, que só vale dentro de casa."},
         {"de": "roteador", "para": "site", "msg": "De 203.0.113.25", "texto": "O roteador troca o remetente pelo endereço público da casa e anota quem pediu. Isso é o NAT."},
-        {"de": "site", "para": "roteador", "msg": "Para 203.0.113.25", "texto": "O site responde para o endereço público da casa."},
+        {"de": "site", "para": "roteador", "msg": "Para .113.25", "texto": "O site responde para o endereço público da casa."},
         {"de": "roteador", "para": "notebook", "msg": "Para .0.10", "texto": "O roteador consulta a anotação e entrega a resposta ao notebook."},
         {"de": "notebook", "para": "site", "msg": "De 2001:db8::25", "texto": "Com IPv6, o notebook tem endereço público próprio e fala com o site sem precisar dessa troca."}
       ],
       "curiosidade": "O IPv6 tem cerca de 340 undecilhões de endereços: um 34 seguido de 37 zeros."
     },
     {
+      "id": "cto",
+      "ordem": 9,
+      "onde": "cidade",
+      "nome": "CTO no poste",
+      "icone": "📦",
+      "resumo": "A caixa no poste onde o cabo da sua casa se liga à rede de fibra da rua.",
+      "texto": [
+        "Da sua casa sai um cabo fino de fibra, o drop. Ele sobe até uma caixa presa no poste: a CTO, caixa de terminação óptica.",
+        "Uma CTO atende várias casas da rua. Dentro dela há um splitter, uma peça que divide a luz de uma fibra entre vários clientes, sem precisar de energia.",
+        "Quando o técnico instala a internet, é na CTO que ele liga o drop da casa. Se o cabo da rua rompe, as casas daquela caixa ficam sem sinal juntas."
+      ],
+      "analogia": "É como o quadro de luz da rua: um fio grande chega e dele saem fios menores, um para cada casa.",
+      "atores": [
+        {"id": "casa", "nome": "Sua casa", "icone": "🏠"},
+        {"id": "vizinho", "nome": "Vizinho", "icone": "🏡"},
+        {"id": "cto", "nome": "CTO (splitter)", "icone": "📦"},
+        {"id": "rede", "nome": "Fibra da rua", "icone": "🧵"}
+      ],
+      "passos": [
+        {"de": "casa", "para": "cto", "msg": "Pelo drop", "texto": "O pedido sai de casa como luz e sobe pelo cabo drop até a CTO no poste."},
+        {"de": "cto", "para": "rede", "msg": "Para a rua", "texto": "Na CTO, a fibra da casa se junta à fibra que passa pela rua."},
+        {"de": "rede", "para": "cto", "msg": "Luz para todos", "texto": "A luz que vem do provedor chega à CTO e o splitter divide entre as casas."},
+        {"de": "cto", "para": "vizinho", "msg": "Cópia da luz", "texto": "O vizinho recebe a mesma luz, mas a ONT dele só usa o que é para ele."},
+        {"de": "cto", "para": "casa", "msg": "Sua resposta", "texto": "E a sua ONT pega a sua parte."}
+      ],
+      "curiosidade": "O splitter óptico é passivo: divide a luz sem usar energia elétrica."
+    },
+    {
+      "id": "ceo",
+      "ordem": 10,
+      "onde": "cidade",
+      "nome": "Caixa de emenda (CEO)",
+      "icone": "🧰",
+      "resumo": "Onde as fibras são emendadas e o cabo grande se divide para as ruas.",
+      "texto": [
+        "Os cabos de fibra têm tamanho limitado e precisam se dividir pelo caminho. Por isso existem as caixas de emenda, as CEOs. Ficam no poste ou embaixo da terra.",
+        "Dentro da caixa, o técnico emenda as fibras uma a uma com uma máquina de fusão, que solda o vidro das duas pontas. A emenda bem feita quase não perde luz.",
+        "É na CEO que um cabo grande, com muitas fibras, se divide em cabos menores que seguem para cada rua e suas CTOs."
+      ],
+      "analogia": "É como um entroncamento de canos: o cano grande chega e é emendado em canos menores, um para cada rua.",
+      "atores": [
+        {"id": "cto", "nome": "CTO da rua", "icone": "📦"},
+        {"id": "ceo", "nome": "Caixa de emenda", "icone": "🧰"},
+        {"id": "provedor", "nome": "Provedor", "icone": "🏢"}
+      ],
+      "passos": [
+        {"de": "cto", "para": "ceo", "msg": "Fibra da rua", "texto": "A fibra que sai da CTO chega à caixa de emenda."},
+        {"de": "ceo", "para": "provedor", "msg": "Cabo tronco", "texto": "Ali ela foi fundida a uma fibra do cabo grande, o tronco, que vai até o provedor."},
+        {"de": "provedor", "para": "ceo", "msg": "Resposta", "texto": "A resposta volta pelo mesmo tronco."},
+        {"de": "ceo", "para": "cto", "msg": "Para sua rua", "texto": "Na emenda, a luz passa para a fibra que segue até a CTO da sua rua."}
+      ],
+      "curiosidade": "Na fusão, as pontas de vidro das fibras são derretidas por um arco elétrico e viram uma fibra só."
+    },
+    {
       "id": "provedor",
-      "ordem": 7,
+      "ordem": 11,
+      "onde": "cidade",
       "nome": "O provedor",
       "icone": "🏢",
       "resumo": "A empresa que leva a internet até a sua casa e te liga ao resto do mundo.",
       "texto": [
-        "O provedor de internet é a empresa que leva a conexão até você. Na maioria das casas, isso chega por uma fibra óptica que vem pelos postes da rua até um aparelho dentro de casa.",
-        "Na central do provedor ficam os equipamentos que reconhecem cada cliente, cuidam dos endereços e levam o tráfego para fora. De lá, o provedor se liga a outras redes, e é assim que você alcança a internet inteira.",
+        "O provedor de internet é a empresa que leva a conexão até você. A fibra que passa pelos postes, as caixas e a ONT da sua casa fazem parte da rede dele.",
+        "Na sede do provedor fica o datacenter, com os equipamentos que reconhecem cada cliente e levam o tráfego para fora. De lá, o provedor se liga a outras redes e você alcança a internet inteira.",
         "Por trás disso tem muita gente: quem atende o telefone, quem vende, quem sobe no poste, quem vigia a rede dia e noite. Cada setor cuida de uma parte."
       ],
       "analogia": "É como a companhia de água: ela leva o cano até a sua casa e liga a sua torneira a uma rede muito maior.",
       "atores": [
         {"id": "casa", "nome": "Sua casa", "icone": "🏠"},
-        {"id": "poste", "nome": "Caixa no poste", "icone": "📦"},
-        {"id": "provedor", "nome": "Central do provedor", "icone": "🏢"},
-        {"id": "internet", "nome": "Internet", "icone": "🌐"}
+        {"id": "atendimento", "nome": "Atendimento", "icone": "🎧"},
+        {"id": "noc", "nome": "NOC", "icone": "🖥️"},
+        {"id": "campo", "nome": "Técnico de campo", "icone": "🧰"}
       ],
       "passos": [
-        {"de": "casa", "para": "poste", "msg": "Pedido em luz", "texto": "O pedido sai de casa como pulsos de luz dentro da fibra e sobe até a caixa no poste."},
-        {"de": "poste", "para": "provedor", "msg": "Pela fibra", "texto": "Pela fibra que passa nos postes, o pedido chega à central do provedor."},
-        {"de": "provedor", "para": "internet", "msg": "Para fora", "texto": "O provedor confere que é um cliente dele e envia o pedido para a internet."},
-        {"de": "internet", "para": "provedor", "msg": "Resposta", "texto": "A resposta volta para o provedor."},
-        {"de": "provedor", "para": "poste", "msg": "Volta pela fibra", "texto": "O provedor manda a resposta de volta pelo mesmo caminho de fibra."},
-        {"de": "poste", "para": "casa", "msg": "Entregue", "texto": "A luz chega em casa, vira dados de novo e o roteador entrega a resposta."}
+        {"de": "casa", "para": "atendimento", "msg": "Sem internet!", "texto": "A luz LOS da ONT ficou vermelha. O cliente liga para o provedor."},
+        {"de": "atendimento", "para": "noc", "msg": "Abre chamado", "texto": "O atendimento registra e o NOC olha a rede: várias casas da mesma CTO caíram juntas."},
+        {"de": "noc", "para": "campo", "msg": "Fibra rompida", "texto": "O NOC manda um técnico de campo ao poste com a fusão."},
+        {"de": "campo", "para": "casa", "msg": "Luz voltou", "texto": "O técnico emenda a fibra e a internet volta para todos da rua."}
       ],
       "setores": [
         {"nome": "Atendimento", "icone": "🎧", "faz": "Recebe o cliente por telefone ou chat e resolve dúvidas do dia a dia."},
         {"nome": "Suporte técnico", "icone": "🛠️", "faz": "Investiga quando a internet do cliente fica lenta ou cai, muitas vezes a distância."},
-        {"nome": "Técnicos de campo", "icone": "🧰", "faz": "Vão até a casa do cliente para instalar e consertar fibra e equipamentos."},
+        {"nome": "Técnicos de campo", "icone": "🧰", "faz": "Vão até a casa do cliente e aos postes para instalar e consertar fibra e equipamentos."},
         {"nome": "NOC", "icone": "🖥️", "faz": "O centro de operações de rede vigia a rede o tempo todo e age quando algo falha."},
         {"nome": "Comercial", "icone": "🤝", "faz": "Apresenta os planos e fecha novos contratos."},
         {"nome": "Financeiro", "icone": "💰", "faz": "Cuida de boletos, pagamentos e das contas da empresa."},
-        {"nome": "Infraestrutura", "icone": "📐", "faz": "Planeja e constrói a rede: postes, fibras, caixas e a central."},
-        {"nome": "Estoque", "icone": "📦", "faz": "Guarda e controla roteadores, cabos e peças usados pelos técnicos."}
+        {"nome": "Infraestrutura", "icone": "📐", "faz": "Planeja e constrói a rede: postes, fibras, caixas e o datacenter."},
+        {"nome": "Estoque", "icone": "📦", "faz": "Guarda e controla ONTs, roteadores, cabos e peças usados pelos técnicos."}
       ],
       "curiosidade": "A fibra óptica é feita de vidro e leva a informação como luz, por isso não sofre interferência elétrica como o fio de cobre."
     },
     {
+      "id": "datacenter",
+      "ordem": 12,
+      "onde": "cidade",
+      "nome": "Datacenter do provedor",
+      "icone": "🏭",
+      "resumo": "A sala de máquinas do provedor: fala com as ONTs e leva tudo para a internet.",
+      "texto": [
+        "No datacenter do provedor ficam os equipamentos que fazem a rede andar. Um deles é a OLT: é ela que conversa, pela fibra, com as ONTs das casas.",
+        "Ali também ficam os roteadores de borda, que ligam o provedor ao resto da internet, e servidores como o DNS. É desse prédio que sai a ligação para o mundo.",
+        "Nada pode desligar: há nobreaks com baterias e gerador para quando falta energia, e ar-condicionado forte, porque os equipamentos esquentam muito."
+      ],
+      "analogia": "É como a casa de máquinas de um prédio: ninguém vê, mas é dali que vêm a água, a luz e o elevador.",
+      "atores": [
+        {"id": "ont", "nome": "ONT da casa", "icone": "💡"},
+        {"id": "olt", "nome": "OLT", "icone": "🗄️"},
+        {"id": "borda", "nome": "Roteador de borda", "icone": "🔀"},
+        {"id": "internet", "nome": "Internet", "icone": "🌐"}
+      ],
+      "passos": [
+        {"de": "ont", "para": "olt", "msg": "Luz pela fibra", "texto": "O pedido da casa chega pela fibra até a OLT, que reconhece a ONT do cliente."},
+        {"de": "olt", "para": "borda", "msg": "Pedido", "texto": "A OLT passa o pedido para os roteadores do provedor."},
+        {"de": "borda", "para": "internet", "msg": "Para fora", "texto": "O roteador de borda escolhe por onde sair: um ponto de troca ou uma operadora."},
+        {"de": "internet", "para": "borda", "msg": "Resposta", "texto": "A resposta chega de volta ao roteador de borda."},
+        {"de": "olt", "para": "ont", "msg": "Para a casa", "texto": "A OLT manda a resposta como luz até a ONT certa."}
+      ],
+      "curiosidade": "Na fibra GPON, uma única porta da OLT atende vários clientes ao mesmo tempo, com a luz dividida pelos splitters."
+    },
+    {
+      "id": "dns",
+      "ordem": 13,
+      "onde": "cidade",
+      "nome": "DNS",
+      "icone": "📒",
+      "resumo": "A agenda de contatos da internet: troca o nome do site pelo número IP.",
+      "texto": [
+        "Computadores se encontram por números (os endereços IP). Pessoas preferem nomes, como example.com. O DNS é quem traduz o nome no número.",
+        "Quando você digita um site, o aparelho pergunta ao servidor DNS do provedor: \"qual é o número do example.com?\". Se ele não souber, pergunta a outros servidores DNS até achar quem sabe.",
+        "A resposta fica guardada por um tempo. Isso é o cache. Na próxima visita, a resposta sai na hora, sem perguntar de novo."
+      ],
+      "analogia": "É como a agenda do celular: você procura \"Vó\" e o celular disca o número por você.",
+      "atores": [
+        {"id": "computador", "nome": "Seu aparelho", "icone": "💻"},
+        {"id": "dns", "nome": "DNS do provedor", "icone": "📒"},
+        {"id": "dono", "nome": "DNS do example.com", "icone": "📖"},
+        {"id": "site", "nome": "Site example.com", "icone": "🖥️"}
+      ],
+      "passos": [
+        {"de": "computador", "para": "dns", "msg": "example.com?", "texto": "O aparelho pergunta ao servidor DNS do provedor qual é o número do example.com."},
+        {"de": "dns", "para": "dono", "msg": "example.com?", "texto": "O servidor DNS não tem a resposta guardada e pergunta a quem cuida desse nome."},
+        {"de": "dono", "para": "dns", "msg": "203.0.113.25", "texto": "Quem cuida do nome responde com o número."},
+        {"de": "dns", "para": "computador", "msg": "203.0.113.25", "texto": "O servidor DNS repassa a resposta e guarda uma cópia (cache) para as próximas vezes."},
+        {"de": "computador", "para": "site", "msg": "Abrir página", "texto": "Agora, com o número na mão, o aparelho vai direto ao site."},
+        {"de": "site", "para": "computador", "msg": "Página", "texto": "O site manda a página e ela aparece na tela."}
+      ],
+      "curiosidade": "Um mesmo nome pode ter um endereço IPv4 e um IPv6 ao mesmo tempo: são dois registros diferentes no DNS."
+    },
+    {
+      "id": "ptt",
+      "ordem": 14,
+      "onde": "cidade",
+      "nome": "PTT / IX.br",
+      "icone": "🔄",
+      "resumo": "O ponto de encontro onde muitas redes se ligam direto para trocar tráfego.",
+      "texto": [
+        "PTT quer dizer Ponto de Troca de Tráfego. É um lugar onde muitas redes ligam seus equipamentos: provedores, empresas de conteúdo, universidades.",
+        "Ali elas trocam dados direto, sem dar a volta por outras operadoras. O caminho fica mais curto, mais rápido e mais barato.",
+        "No Brasil, os PTTs são do IX.br, um projeto do NIC.br, com pontos em várias cidades. Um provedor pequeno chega ali e já encontra muitas redes grandes de uma vez."
+      ],
+      "analogia": "É como uma feira: em vez de cada produtor ir de casa em casa, todos se encontram num lugar só e trocam ali.",
+      "atores": [
+        {"id": "provedor", "nome": "Seu provedor", "icone": "🏢"},
+        {"id": "ptt", "nome": "PTT (IX.br)", "icone": "🔄"},
+        {"id": "conteudo", "nome": "Empresa de vídeo", "icone": "🎬"},
+        {"id": "outro", "nome": "Outro provedor", "icone": "🏬"}
+      ],
+      "passos": [
+        {"de": "provedor", "para": "ptt", "msg": "Cheguei", "texto": "O provedor liga um cabo ao PTT e passa a conversar com as outras redes que estão lá."},
+        {"de": "provedor", "para": "conteudo", "msg": "Quero o vídeo", "texto": "O pedido de vídeo vai direto à empresa de conteúdo, ali mesmo no PTT."},
+        {"de": "conteudo", "para": "provedor", "msg": "Vídeo", "texto": "O vídeo volta pelo atalho, sem passar por outras operadoras."},
+        {"de": "outro", "para": "provedor", "msg": "Mensagem", "texto": "Um cliente de outro provedor da cidade manda uma mensagem para você: também chega pelo PTT."}
+      ],
+      "curiosidade": "O IX.br de São Paulo está entre os maiores pontos de troca de tráfego do mundo."
+    },
+    {
+      "id": "conteudo",
+      "ordem": 15,
+      "onde": "cidade",
+      "nome": "Provedores de conteúdo",
+      "icone": "🎬",
+      "resumo": "As empresas dos vídeos, buscas e redes sociais, e o cache que deixa tudo perto.",
+      "texto": [
+        "Provedores de conteúdo são as empresas que entregam o que você usa: filmes e séries, buscas, vídeos, redes sociais e mensagens.",
+        "Para não buscar tudo longe, elas usam cache: guardam cópias perto de você. Muitas instalam servidores dentro dos provedores ou nos PTTs. O filme sai dali, não de outro país.",
+        "Uma rede de servidores de cache espalhados pelo mundo se chama CDN. Por isso uma série famosa abre rápido: muita gente assiste à mesma cópia, guardada pertinho."
+      ],
+      "analogia": "É como uma padaria com filial no bairro: o pão é o mesmo da matriz, mas chega quentinho porque está perto.",
+      "atores": [
+        {"id": "casa", "nome": "Sua casa", "icone": "🏠"},
+        {"id": "cache", "nome": "Cache no provedor", "icone": "🗄️"},
+        {"id": "origem", "nome": "Servidor de origem", "icone": "🏭"}
+      ],
+      "passos": [
+        {"de": "casa", "para": "cache", "msg": "Quero a série", "texto": "A TV pede um episódio. O pedido vai para o servidor de cache dentro do provedor."},
+        {"de": "cache", "para": "casa", "msg": "Episódio", "texto": "O cache já tem a cópia e entrega na hora, sem sair da cidade."},
+        {"de": "casa", "para": "cache", "msg": "Filme raro", "texto": "Agora você pede um filme que quase ninguém vê. O cache não tem."},
+        {"de": "cache", "para": "origem", "msg": "Busca longe", "texto": "Então o pedido vai mais longe, até um servidor maior da empresa."},
+        {"de": "origem", "para": "casa", "msg": "Filme", "texto": "O filme chega. Demora um pouco mais, mas funciona do mesmo jeito."}
+      ],
+      "exemplos": [
+        {"nome": "Netflix", "icone": "🎬", "faz": "Filmes e séries. Tem o Open Connect: servidores de cache instalados dentro de provedores e em PTTs."},
+        {"nome": "Google / YouTube", "icone": "🔎", "faz": "Busca e vídeos. Usa o Google Global Cache, servidores instalados dentro de provedores."},
+        {"nome": "Meta", "icone": "💬", "faz": "Dona do Facebook, Instagram e WhatsApp: redes sociais e mensagens."},
+        {"nome": "Amazon", "icone": "📦", "faz": "Prime Video e a AWS, uma das maiores nuvens, onde muitos sites e aplicativos moram."},
+        {"nome": "Cloudflare e Akamai", "icone": "🌍", "faz": "CDNs: guardam cópias de sites de muitas empresas perto de quem acessa e protegem contra ataques."}
+      ],
+      "curiosidade": "A Netflix oferece os servidores do Open Connect sem custo para provedores que atendem aos requisitos dela."
+    },
+    {
       "id": "operadoras",
-      "ordem": 8,
+      "ordem": 16,
+      "onde": "cidade",
       "nome": "Rede de redes",
       "icone": "🕸️",
-      "resumo": "A internet é uma rede de redes, ligadas por acordos, pontos de troca e cabos no mar.",
+      "resumo": "A internet é uma rede de redes, ligadas por acordos, operadoras e cabos no mar.",
       "texto": [
-        "Não existe uma dona da internet. Ela é uma rede de redes: milhares de provedores, operadoras e empresas ligados entre si. Cada uma dessas redes é um sistema autônomo, com um número próprio (AS), como AS64500.",
-        "O provedor do seu bairro se liga a operadoras maiores e a pontos de troca de tráfego (IX), lugares onde muitas redes se conectam de uma vez. Assim o caminho fica mais curto.",
-        "As redes contam umas às outras quais endereços ficam com elas e combinam por onde mandar os dados. A linguagem dessa conversa se chama BGP. Para ir a outro continente, os dados atravessam o oceano por cabos submarinos."
+        "Não existe uma dona da internet. Ela é uma rede de redes: milhares de provedores, operadoras e empresas ligados entre si. Cada uma é um sistema autônomo, com um número próprio (AS), como AS64500.",
+        "O que não se resolve no PTT segue por uma operadora de trânsito: uma rede grande que leva os dados até qualquer lugar do mundo, cobrando por isso.",
+        "As redes contam umas às outras quais endereços ficam com elas e combinam por onde mandar os dados. Essa conversa se chama BGP. Para ir a outro continente, os dados atravessam o oceano por cabos submarinos."
       ],
       "analogia": "É como as estradas: ruas do bairro, avenidas e rodovias de donos diferentes, todas ligadas, e placas que dizem por onde ir.",
       "atores": [
         {"id": "provedor", "nome": "Provedor AS64500", "icone": "🏢"},
-        {"id": "ix", "nome": "Ponto de troca (IX)", "icone": "🔄"},
         {"id": "operadora", "nome": "Operadora AS64501", "icone": "🏙️"},
-        {"id": "cabo", "nome": "Cabo submarino", "icone": "🌊"}
+        {"id": "cabo", "nome": "Cabo submarino", "icone": "🌊"},
+        {"id": "longe", "nome": "Site em outro país", "icone": "🗺️"}
       ],
       "passos": [
         {"de": "provedor", "para": "operadora", "msg": "Anúncio BGP", "texto": "O provedor avisa à operadora, pelo BGP, que os endereços 203.0.113.0/24 ficam com ele."},
         {"de": "operadora", "para": "provedor", "msg": "Caminhos", "texto": "A operadora conta ao provedor como chegar ao resto da internet."},
-        {"de": "provedor", "para": "ix", "msg": "Atalho local", "texto": "Para redes que também estão no ponto de troca, o provedor usa o atalho e entrega ali mesmo."},
-        {"de": "provedor", "para": "operadora", "msg": "Destino distante", "texto": "Para destinos longe, o pedido segue pela operadora maior."},
-        {"de": "operadora", "para": "cabo", "msg": "Outro continente", "texto": "Se o destino está em outro continente, os dados atravessam o oceano por um cabo no fundo do mar."}
+        {"de": "provedor", "para": "operadora", "msg": "Destino longe", "texto": "Para um site em outro continente, o pedido segue pela operadora de trânsito."},
+        {"de": "operadora", "para": "cabo", "msg": "Atravessar o mar", "texto": "Os dados entram num cabo de fibra no fundo do oceano."},
+        {"de": "cabo", "para": "longe", "msg": "Chegou", "texto": "Do outro lado do mar, o pedido chega ao site e a resposta volta pelo mesmo tipo de caminho."}
       ],
-      "curiosidade": "Mais de 95% dos dados que viajam entre continentes passam por cabos no fundo do mar, não por satélite."
+      "curiosidade": "A maior parte dos dados entre continentes passa por cabos no fundo do mar, não por satélite."
     },
     {
       "id": "nuvem",
-      "ordem": 9,
+      "ordem": 17,
+      "onde": "cidade",
       "nome": "A nuvem",
       "icone": "☁️",
       "resumo": "A nuvem é o computador de outra empresa, num datacenter, usado pela internet.",
       "texto": [
         "Dizem que \"a nuvem é o computador de outra pessoa\". E é isso mesmo: quando algo está na nuvem, está guardado em computadores de uma empresa, dentro de um prédio chamado datacenter.",
-        "Um datacenter tem milhares de servidores, energia de reserva e refrigeração forte, porque as máquinas esquentam muito. Suas fotos, seu e-mail, os filmes do streaming e o próprio site que você abre moram em lugares assim.",
+        "Um datacenter de nuvem tem milhares de servidores, energia de reserva e refrigeração forte. Suas fotos, seu e-mail e o próprio site que você abre moram em lugares assim.",
         "A vantagem: se o celular quebrar, as fotos continuam lá, e você acessa tudo de qualquer lugar, de qualquer aparelho. O preço é que você depende da internet e confia na empresa que guarda seus dados."
       ],
       "analogia": "É como guardar dinheiro no banco em vez de no colchão: fica num lugar seguro e você saca de onde estiver.",
       "atores": [
         {"id": "celular", "nome": "Celular", "icone": "📱"},
-        {"id": "datacenter", "nome": "Datacenter", "icone": "🏭"},
+        {"id": "datacenter", "nome": "Datacenter de nuvem", "icone": "🏭"},
         {"id": "servidor", "nome": "Servidor", "icone": "🗄️"},
         {"id": "notebook", "nome": "Notebook", "icone": "💻"}
       ],
@@ -253,15 +485,74 @@
   "passeio": {
     "nome": "Como um site chega até você",
     "passos": [
-      {"estacao": "casa", "texto": "Você liga o celular em casa e quer abrir o site example.com. Tudo começa no roteador."},
-      {"estacao": "dhcp", "texto": "Primeiro o celular precisa de um endereço. O roteador, fazendo o papel de DHCP, empresta um para ele."},
-      {"estacao": "dns", "texto": "O celular não sabe onde fica example.com. Ele pergunta ao DNS e recebe o número: 203.0.113.25."},
-      {"estacao": "enderecos", "texto": "O pedido sai de casa. Com IPv4, o roteador troca o endereço privado pelo endereço público da casa (NAT)."},
-      {"estacao": "provedor", "texto": "Pela fibra nos postes, o pedido chega à central do provedor, que o manda para fora."},
-      {"estacao": "operadoras", "texto": "O pedido passa de rede em rede: pontos de troca, operadoras e, se for longe, cabos no fundo do mar."},
-      {"estacao": "nuvem", "texto": "Chegou! O site mora num servidor dentro de um datacenter, na nuvem. Ele prepara a página e manda de volta."},
-      {"estacao": "operadoras", "texto": "A resposta faz o caminho de volta pelas redes que se conectam até o seu provedor."},
-      {"estacao": "casa", "texto": "O provedor entrega a página em casa, o roteador passa para o celular e o site aparece na tela. Muitas vezes, tudo isso leva menos de um segundo."}
+      {"lugar": "casa", "texto": "Você está em casa e quer abrir o site example.com no celular. O pedido sai pelo roteador e vira luz na ONT."},
+      {"lugar": "cto", "texto": "A luz sobe pelo cabo drop até a CTO, a caixa no poste da sua rua."},
+      {"lugar": "ceo", "texto": "Na caixa de emenda, a fibra da sua rua se junta ao cabo grande que vai até o provedor."},
+      {"lugar": "provedor", "texto": "O pedido chega ao provedor, a empresa que leva a internet até você."},
+      {"lugar": "datacenter", "texto": "No datacenter do provedor, a OLT reconhece a sua ONT e passa o pedido para os roteadores."},
+      {"lugar": "dns", "texto": "Mas onde fica example.com? O DNS do provedor traduz o nome no número: 203.0.113.25."},
+      {"lugar": "ptt", "texto": "Com o número na mão, o provedor procura o caminho mais curto. A nuvem onde o site mora também está no PTT: atalho!"},
+      {"lugar": "nuvem", "texto": "Chegou! O site mora num servidor dentro de um datacenter de nuvem. Ele prepara a página e manda de volta."},
+      {"lugar": "operadoras", "texto": "Se o site estivesse em outro continente, o pedido seguiria por uma operadora de trânsito e um cabo no fundo do mar."},
+      {"lugar": "netflix", "texto": "E se fosse uma série? Muitas vezes ela nem sai da cidade: vem de um servidor de cache instalado perto de você."},
+      {"lugar": "datacenter", "texto": "A resposta volta ao datacenter do provedor, e a OLT manda tudo como luz para a sua ONT."},
+      {"lugar": "cto", "texto": "A luz desce pelo tronco, passa pela caixa de emenda e chega à CTO da sua rua."},
+      {"lugar": "casa", "texto": "A ONT vira a luz em sinal elétrico, o roteador entrega ao celular e o site aparece. Muitas vezes, em menos de um segundo."}
     ]
-  }
+  },
+  "fluxos_casa": [
+    {
+      "id": "dhcp",
+      "nome": "Celular chega e pega endereço",
+      "icone": "🎟️",
+      "passos": [
+        {"objeto": "celular", "texto": "Uma visita chega e liga o Wi-Fi. O celular ainda não tem endereço e pergunta: \"alguém me dá um?\" (Discover)."},
+        {"objeto": "roteador", "texto": "O roteador, que faz o papel de DHCP, oferece: \"pode usar o 192.168.0.10\" (Offer)."},
+        {"objeto": "celular", "texto": "O celular aceita: \"quero esse!\" (Request)."},
+        {"objeto": "roteador", "texto": "O roteador confirma e anota o empréstimo (Ack). Junto, diz qual é a saída e qual DNS usar."},
+        {"objeto": "celular", "texto": "Pronto: o celular tem endereço e já pode navegar."}
+      ]
+    },
+    {
+      "id": "site",
+      "nome": "Abrindo um site no celular",
+      "icone": "🌐",
+      "passos": [
+        {"objeto": "celular", "texto": "O celular quer abrir example.com e manda o pedido pelo Wi-Fi."},
+        {"objeto": "roteador", "texto": "O roteador vê que o destino não está em casa, troca o endereço privado pelo da casa (NAT) e manda para fora."},
+        {"objeto": "ont", "texto": "A ONT transforma o pedido em pulsos de luz."},
+        {"objeto": "saida", "texto": "A luz sai pela parede, pela fibra, rumo à CTO no poste. Lá fora começa a cidade."},
+        {"objeto": "ont", "texto": "A resposta volta como luz e a ONT transforma de novo em sinal elétrico."},
+        {"objeto": "roteador", "texto": "O roteador consulta a anotação do NAT: quem pediu foi o celular."},
+        {"objeto": "celular", "texto": "A página chega pelo Wi-Fi e aparece na tela."}
+      ]
+    },
+    {
+      "id": "imprimir",
+      "nome": "Imprimindo do notebook",
+      "icone": "🖨️",
+      "passos": [
+        {"objeto": "notebook", "texto": "No quarto, o notebook manda um documento para a impressora (IP fixo 192.168.0.50)."},
+        {"objeto": "wifi", "texto": "O documento vai pelo ar até o ponto de acesso do quarto, que leva por cabo."},
+        {"objeto": "roteador", "texto": "O roteador vê que o destino está dentro de casa: nada sai para a rua."},
+        {"objeto": "switch", "texto": "O switch sabe em qual porta está a impressora e entrega só nela."},
+        {"objeto": "impressora", "texto": "A impressora recebe e imprime."},
+        {"objeto": "switch", "texto": "A impressora avisa \"pronto\" e a mensagem volta pelo mesmo caminho até o notebook."}
+      ]
+    },
+    {
+      "id": "vlan",
+      "nome": "TV na rede separada (VLAN)",
+      "icone": "🚪",
+      "passos": [
+        {"objeto": "tv", "texto": "A TV está na VLAN 20, a rede da TV e das visitas. Ela tenta achar a impressora."},
+        {"objeto": "switch", "texto": "O switch vê a etiqueta: a TV é da VLAN 20 e a impressora é da VLAN 10. Não entrega."},
+        {"objeto": "tv", "texto": "A TV fica sem resposta da impressora. Tudo certo: as redes são separadas. Agora ela pede um filme."},
+        {"objeto": "switch", "texto": "Para a internet a VLAN 20 pode ir: o switch manda o pedido, com a etiqueta, para o roteador."},
+        {"objeto": "roteador", "texto": "O roteador sabe que a VLAN 20 só pode sair para a internet, e não para a rede da família."},
+        {"objeto": "ont", "texto": "A ONT transforma o pedido em luz."},
+        {"objeto": "saida", "texto": "O pedido do filme segue pela fibra para a rua."}
+      ]
+    }
+  ]
 }

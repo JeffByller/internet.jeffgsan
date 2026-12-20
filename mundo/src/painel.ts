@@ -1,10 +1,9 @@
 // Painéis em HTML por cima do jogo: estação (explicação + animação + carimbo), lista de estações, ajuda e o
 // passaporte completo. HTML de verdade para texto, leitor de tela e teclado; o boneco para enquanto um está aberto.
 import { api, ErroApi } from './api';
-import type { Predio } from './cidade';
 import { estado } from './estado';
 import { toast } from './hud';
-import { iniciarPasseio } from './passeio';
+import { iniciarFluxoCasa, iniciarPasseio } from './roteiro';
 import { ponte } from './ponte';
 import type { Estacao } from './tipos';
 import { el, esc } from './util';
@@ -29,7 +28,7 @@ export function montarPainel(raiz: HTMLElement) {
   fundo.addEventListener('mousedown', ev => { if (ev.target === fundo) fecharPainel(); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !fundo.hidden) fecharPainel(); });
   estado.ouvir(() => aoAtualizar?.());
-  ponte.abrirPredio = (p: Predio) => abrirEstacao(p.id);
+  ponte.abrirEstacao = abrirEstacao;
 }
 
 /** Painel com conteúdo de fora (perfil): mesmo fundo, foco, Esc e atualização. */
@@ -80,8 +79,8 @@ function renderEstacao(e: Estacao) {
     <p class="analogia"><span aria-hidden="true">💡</span> ${esc(e.analogia)}</p>
     <h3 class="secao">Veja acontecendo</h3>
     <div class="anim-lugar"></div>
-    ${e.setores?.length ? `<h3 class="secao">Quem trabalha num provedor</h3>
-      <ul class="setores">${e.setores.map(s => `<li><span aria-hidden="true">${esc(s.icone)}</span><b>${esc(s.nome)}</b><small>${esc(s.faz)}</small></li>`).join('')}</ul>` : ''}
+    ${listaItens('Quem trabalha num provedor', e.setores)}${listaItens('Alguns exemplos', e.exemplos)}
+    ${e.onde === 'casa' && estado.dados.fluxos_casa.length ? '<p><button type="button" class="botao secundario" data-fluxos>📨 Ver a mensagem andando pela casa</button></p>' : ''}
     <p class="curiosidade"><b>Você sabia?</b> ${esc(e.curiosidade)}</p>
     <div class="painel-rodape">
       ${feita ? '<span class="carimbo" aria-label="Estação carimbada">✅ Carimbada</span>'
@@ -91,6 +90,13 @@ function renderEstacao(e: Estacao) {
   pararAnimacao = montarAnimacao(corpo.querySelector('.anim-lugar')!, e);
   corpo.querySelector('[data-carimbar]')?.addEventListener('click', () => carimbar(e));
   corpo.querySelector<HTMLButtonElement>('[data-ir]')?.addEventListener('click', ev => irPara((ev.currentTarget as HTMLElement).dataset.ir!));
+  corpo.querySelector('[data-fluxos]')?.addEventListener('click', abrirFluxos);
+}
+
+function listaItens(titulo: string, itens?: { nome: string; icone: string; faz: string }[]) {
+  if (!itens?.length) return '';
+  return `<h3 class="secao">${esc(titulo)}</h3>
+    <ul class="setores">${itens.map(s => `<li><span aria-hidden="true">${esc(s.icone)}</span><b>${esc(s.nome)}</b><small>${esc(s.faz)}</small></li>`).join('')}</ul>`;
 }
 
 async function carimbar(e: Estacao) {
@@ -111,7 +117,7 @@ async function carimbar(e: Estacao) {
 
 function irPara(id: string) {
   fecharPainel();
-  ponte.irPara(id);
+  ponte.irParaEstacao(id);
 }
 
 // ------------------------------------------------------------------ passaporte (lista), ajuda, final
@@ -121,26 +127,50 @@ export function abrirPassaporte() { abrir(renderPassaporte); }
 function renderPassaporte() {
   const lista = estado.estacoes;
   const feitas = lista.filter(e => estado.visitou(e.id)).length;
-  corpo.innerHTML = `
-    <header class="painel-cabeca"><span class="painel-icone" aria-hidden="true">🛂</span>
-      <div><h2 id="painel-titulo">Meu passaporte</h2><p class="painel-sub">${feitas} de ${lista.length} estações carimbadas</p></div></header>
-    <p class="barra" aria-hidden="true"><span style="width:${Math.round((100 * feitas) / lista.length)}%"></span></p>
-    <ol class="lista-estacoes">${lista.map(e => `
+  const item = (e: (typeof lista)[number]) => `
       <li class="${estado.visitou(e.id) ? 'feita' : ''}"><span class="ic" aria-hidden="true">${esc(e.icone)}</span>
         <span class="txt"><b>${esc(e.nome)}</b><small>${esc(e.resumo)}</small></span>
         <span class="acoes">${estado.visitou(e.id) ? '<span class="carimbo mini-carimbo" title="Carimbada">✅</span>' : ''}
           <button type="button" class="botao-link" data-ler="${esc(e.id)}">Ler aqui</button>
-          <button type="button" class="botao-link" data-ir="${esc(e.id)}">Ir até lá</button></span></li>`).join('')}</ol>
-    ${estado.dados.passeio ? `<p><button type="button" class="botao" data-passeio>🚚 Passeio: ${esc(estado.dados.passeio.nome)}</button></p>` : ''}`;
+          <button type="button" class="botao-link" data-ir="${esc(e.id)}">Ir até lá</button></span></li>`;
+  corpo.innerHTML = `
+    <header class="painel-cabeca"><span class="painel-icone" aria-hidden="true">🛂</span>
+      <div><h2 id="painel-titulo">Meu passaporte</h2><p class="painel-sub">${feitas} de ${lista.length} estações carimbadas</p></div></header>
+    <p class="barra" aria-hidden="true"><span style="width:${Math.round((100 * feitas) / lista.length)}%"></span></p>
+    <h3 class="secao">🏠 Dentro da sua casa</h3>
+    <ol class="lista-estacoes">${lista.filter(e => e.onde === 'casa').map(item).join('')}</ol>
+    <h3 class="secao">🔌 Da rua até a nuvem</h3>
+    <ol class="lista-estacoes">${lista.filter(e => e.onde !== 'casa').map(item).join('')}</ol>
+    <p class="lista-botoes">${estado.dados.passeio ? `<button type="button" class="botao" data-passeio>🚚 Passeio: ${esc(estado.dados.passeio.nome)}</button>` : ''}
+      ${estado.dados.fluxos_casa.length ? '<button type="button" class="botao secundario" data-fluxos>📨 Mensagens dentro da casa</button>' : ''}</p>`;
   corpo.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach(b => b.addEventListener('click', () => irPara(b.dataset.ir!)));
   corpo.querySelectorAll<HTMLButtonElement>('[data-ler]').forEach(b => b.addEventListener('click', () => abrirEstacao(b.dataset.ler!)));
   corpo.querySelector('[data-passeio]')?.addEventListener('click', comecarPasseio);
+  corpo.querySelector('[data-fluxos]')?.addEventListener('click', abrirFluxos);
+}
+
+/** Lista das mensagens que andam dentro da casa (DHCP, abrir um site, imprimir, VLAN...). */
+export function abrirFluxos() {
+  abrir(() => {
+    corpo.innerHTML = `
+      <header class="painel-cabeca"><span class="painel-icone" aria-hidden="true">📨</span>
+        <div><h2 id="painel-titulo">A mensagem dentro da casa</h2><p class="painel-sub">Escolha uma e veja o pacote andar pelos cabos e pelo Wi-Fi.</p></div></header>
+      <ul class="lista-estacoes">${estado.dados.fluxos_casa.map((f, i) => `
+        <li><span class="ic" aria-hidden="true">${esc(f.icone)}</span><span class="txt"><b>${esc(f.nome)}</b>
+          <small>${f.passos.length} passos</small></span>
+          <span class="acoes"><button type="button" class="botao" data-fluxo="${i}">▶ Ver</button></span></li>`).join('')}</ul>`;
+    corpo.querySelectorAll<HTMLButtonElement>('[data-fluxo]').forEach(b => b.addEventListener('click', () => {
+      const f = estado.dados.fluxos_casa[Number(b.dataset.fluxo)];
+      fecharPainel();
+      iniciarFluxoCasa(f);
+    }));
+  });
 }
 
 export function comecarPasseio() {
   if (!estado.dados.passeio) return;
   fecharPainel();
-  iniciarPasseio(estado.dados.passeio);
+  iniciarPasseio();
 }
 
 export function abrirAjuda() {
@@ -150,9 +180,9 @@ export function abrirAjuda() {
         <div><h2 id="painel-titulo">Como jogar</h2><p class="painel-sub">Sem prova e sem nota: é só explorar.</p></div></header>
       <ul class="ajuda">
         <li>Ande com as <kbd>setas</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, ou clique/toque no chão.</li>
-        <li>Na frente de uma estação, aperte <kbd>E</kbd> (ou clique no prédio) para entrar.</li>
+        <li>Na frente de uma estação, aperte <kbd>E</kbd> (ou clique no prédio) para entrar. Comece pela <b>sua casa</b>: lá dentro estão a ONT, o roteador, o Wi-Fi, o DHCP, a VLAN e o resto da rede de casa.</li>
         <li>Leia, veja a animação e carimbe o passaporte. A seta amarela aponta a próxima estação.</li>
-        <li><kbd>P</kbd> passaporte (dá para ler tudo sem andar) · <kbd>G</kbd> passeio guiado · <kbd>V</kbd> ver a cidade inteira · <kbd>U</kbd> avatar · <kbd>H</kbd> ajuda.</li>
+        <li><kbd>P</kbd> passaporte (dá para ler tudo sem andar) · <kbd>G</kbd> passeio guiado · <kbd>M</kbd> mensagens dentro da casa · <kbd>V</kbd> ver a cidade inteira · <kbd>U</kbd> avatar · <kbd>H</kbd> ajuda.</li>
       </ul>
       <p><button type="button" class="botao secundario" data-tour>Rever as boas-vindas</button></p>`;
     corpo.querySelector('[data-tour]')!.addEventListener('click', () => { fecharPainel(); ponte.tour(); });
@@ -164,7 +194,7 @@ function renderCompleto() {
     <div class="concluido">
       <p class="trofeu" aria-hidden="true">🏆</p>
       <h2 id="painel-titulo">Passaporte completo, ${esc(estado.dados.pessoa.nome)}!</h2>
-      <p>Você passou por todas as estações: da sua casa até a nuvem. Agora você sabe o caminho que um site faz até o seu celular.</p>
+      <p>Você passou por todas as estações: da rede da sua casa, pela fibra nos postes e pelo provedor, até o PTT, os provedores de conteúdo e a nuvem. Agora você sabe o caminho que um site faz até o seu celular.</p>
       <p class="lista-botoes">${estado.dados.passeio ? '<button type="button" class="botao" data-passeio>🚚 Fazer o passeio completo</button>' : ''}
         <button type="button" class="botao secundario" data-fechar>Continuar explorando</button></p>
     </div>`;

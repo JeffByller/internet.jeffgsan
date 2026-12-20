@@ -1,7 +1,8 @@
 """Como a internet funciona: um joguinho em pixel art que explica a internet de um jeito simples.
 
-A pessoa cria a conta, anda por uma cidade e entra nas estações (casa, DHCP, IP fixo, DNS, VLAN, IPv4/IPv6,
-provedor, operadoras, nuvem). Cada estação explica o assunto e carimba o passaporte. Não há prova nem nota.
+A pessoa cria a conta, entra na casa (ONT, roteador, Wi-Fi, DHCP, IP fixo, VLAN, IPv4/IPv6) e segue a fibra pela
+cidade: CTO, caixa de emenda, provedor e datacenter (DNS), PTT, provedores de conteúdo, operadoras e a nuvem. Cada
+estação explica o assunto e carimba o passaporte. Não há prova nem nota.
 
 Flask + SQLite (um arquivo em DADOS_DIR). O conteúdo das estações fica em conteudo/estacoes.json.
 """
@@ -412,7 +413,8 @@ def api_mundo():
     eu = pessoa_atual()
     c = conteudo()
     return jsonify(pessoa={"nome": eu["nome"], "avatar": avatar_de(eu)},
-                   estacoes=c["estacoes"], passeio=c.get("passeio"), visitadas=visitadas(eu["id"]))
+                   estacoes=c["estacoes"], passeio=c.get("passeio"), fluxos_casa=c.get("fluxos_casa", []),
+                   visitadas=visitadas(eu["id"]))
 
 
 @app.route("/api/visita", methods=["POST"])

@@ -12,29 +12,53 @@ def conteudo():
 
 # ---------------------------------------------------------------- conteúdo
 
+IDS = ["casa", "ont", "roteador", "wifi", "dhcp", "ip-fixo", "vlan", "enderecos",
+       "cto", "ceo", "provedor", "datacenter", "dns", "ptt", "conteudo", "operadoras", "nuvem"]
+# prédios da cidade (mundo/src/cidade.ts) e objetos da casa com as ligações (mundo/src/casa.ts)
+LUGARES = {"casa", "cto", "ceo", "provedor", "datacenter", "dns", "ptt", "netflix", "google", "meta", "operadoras", "nuvem"}
+LIGACOES = {frozenset(p) for p in [("ont", "saida"), ("ont", "roteador"), ("roteador", "switch"), ("switch", "tv"),
+                                    ("switch", "impressora"), ("roteador", "wifi"), ("roteador", "celular"), ("wifi", "notebook")]}
+
+
 def test_estacoes_tem_os_ids_e_campos_esperados():
     c = conteudo()
-    ids = [e["id"] for e in c["estacoes"]]
-    assert ids == ["casa", "dhcp", "ip-fixo", "dns", "vlan", "enderecos", "provedor", "operadoras", "nuvem"]
+    assert [e["id"] for e in c["estacoes"]] == IDS
     for e in c["estacoes"]:
+        assert e["onde"] == ("casa" if IDS.index(e["id"]) < 8 else "cidade"), e["id"]
         for campo in ("nome", "icone", "resumo", "texto", "analogia", "atores", "passos", "curiosidade"):
             assert e.get(campo), (e["id"], campo)
         atores = {a["id"] for a in e["atores"]}
         assert 2 <= len(atores) <= 4
         for p in e["passos"]:
             assert p["de"] in atores and p["para"] in atores, (e["id"], p)
-    assert all(p["estacao"] in ids for p in c["passeio"]["passos"])
-    assert any(e.get("setores") for e in c["estacoes"] if e["id"] == "provedor")
+    por_id = {e["id"]: e for e in c["estacoes"]}
+    assert por_id["provedor"].get("setores") and por_id["conteudo"].get("exemplos")
+
+
+def test_passeio_e_fluxos_da_casa_usam_lugares_que_existem():
+    c = conteudo()
+    lugares = [p["lugar"] for p in c["passeio"]["passos"]]
+    assert set(lugares) <= LUGARES and lugares[0] == lugares[-1] == "casa"
+    assert c["fluxos_casa"]
+    for f in c["fluxos_casa"]:
+        objs = [p["objeto"] for p in f["passos"]]
+        for a, b in zip(objs, objs[1:]):
+            assert frozenset((a, b)) in LIGACOES, (f["id"], a, b)
 
 
 def test_conteudo_publico_sem_ip_real_nem_link():
-    bruto = json.dumps(conteudo(), ensure_ascii=False)
+    c = conteudo()
+    bruto = json.dumps(c, ensure_ascii=False)
     assert "http://" not in bruto and "https://" not in bruto
     # IPv4 só privado (192.168.x) ou de documentação (192.0.2, 198.51.100, 203.0.113)
     for ip in re.findall(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", bruto):
         assert ip.startswith(("192.168.", "192.0.2.", "198.51.100.", "203.0.113.", "10.")), ip
     for asn in re.findall(r"AS(\d+)", bruto):
         assert 64496 <= int(asn) <= 64511, asn
+    # nomes de empresas reais só onde fazem sentido (PTT e provedores de conteúdo)
+    fora = json.dumps([e for e in c["estacoes"] if e["id"] not in ("conteudo", "ptt")], ensure_ascii=False)
+    for marca in ("Netflix", "Google", "YouTube", "Meta", "Amazon", "Cloudflare", "Akamai"):
+        assert marca not in fora, marca
 
 
 # ---------------------------------------------------------------- telas e conta
@@ -124,7 +148,7 @@ def test_trocar_senha_e_apagar_conta(logado):
 def test_api_mundo_e_carimbos(logado):
     d = logado.get("/api/mundo").get_json()
     assert d["pessoa"]["nome"] == "Maria" and d["visitadas"] == []
-    assert len(d["estacoes"]) == 9 and d["passeio"]["passos"]
+    assert len(d["estacoes"]) == 17 and d["passeio"]["passos"] and d["fluxos_casa"]
     r = logado.post("/api/visita", json={"estacao": "dns"}).get_json()
     assert r["visitadas"] == ["dns"]
     logado.post("/api/visita", json={"estacao": "dns"})                     # de novo: não duplica

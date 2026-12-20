@@ -1,6 +1,6 @@
 // HUD em HTML: o passaporte (quantas estações carimbadas), botões e avisos.
 import { estado } from './estado';
-import { abrirAjuda, abrirPassaporte, comecarPasseio } from './painel';
+import { abrirAjuda, abrirFluxos, abrirPassaporte, comecarPasseio } from './painel';
 import { abrirPerfil } from './perfil';
 import { ponte } from './ponte';
 import { csrf, el, esc } from './util';
@@ -22,7 +22,13 @@ export function montarHud(raiz: HTMLElement, urls: { conta: string; sair: string
   topo.append(el('span', { class: 'hud-marca' }, '🌐 <b>Como a internet funciona</b>'), progresso, acoes);
   avisos = el('div', { class: 'hud-avisos', 'aria-live': 'polite' });
   const dica = el('p', { class: 'hud-dica' }, 'Setas/WASD ou clique para andar · <kbd>E</kbd> entrar · <kbd>P</kbd> passaporte · <kbd>G</kbd> passeio · <kbd>H</kbd> ajuda');
-  raiz.append(topo, avisos, dica);
+  // barra de quando a pessoa está dentro da casa
+  const barraCasa = el('div', { class: 'casa-barra', hidden: '' },
+    '🏠 <b>Dentro da sua casa</b> <button type="button" class="hud-botao" data-fluxos>📨 Ver a mensagem (M)</button> <button type="button" class="hud-botao" data-rua>🚪 Voltar para a rua</button>');
+  barraCasa.querySelector('[data-fluxos]')!.addEventListener('click', abrirFluxos);
+  barraCasa.querySelector('[data-rua]')!.addEventListener('click', () => ponte.casa.sair());
+  ponte.aoCasa = dentro => { barraCasa.hidden = !dentro; bVisao.hidden = dentro; raiz.classList.toggle('dentro', dentro); };
+  raiz.append(topo, avisos, dica, barraCasa);
   setTimeout(() => dica.classList.add('some'), 12000);
 
   progresso.addEventListener('click', abrirPassaporte);
@@ -36,6 +42,7 @@ export function montarHud(raiz: HTMLElement, urls: { conta: string; sair: string
     const k = ev.key.toLowerCase();
     if (k === 'p') abrirPassaporte();
     else if (k === 'g') comecarPasseio();
+    else if (k === 'm') abrirFluxos();
     else if (k === 'u') abrirPerfil();
     else if (k === 'h' || k === '?') abrirAjuda();
   });

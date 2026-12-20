@@ -3,12 +3,12 @@
 import { ponte } from './ponte';
 import { el, esc } from './util';
 
-const CHAVE = 'internet-tour-v1';
+const CHAVE = 'internet-tour-v2';
 const PASSOS: [string, string, string][] = [
-  ['🌐', 'Bem-vindo à cidade da internet', 'Cada prédio é uma estação que explica um pedaço da internet, de um jeito simples: da sua casa até a nuvem. Os pontinhos de luz no cabo são dados viajando.'],
+  ['🌐', 'Bem-vindo à cidade da internet', 'Cada lugar é uma estação que explica um pedaço da internet, de um jeito simples. Comece entrando na sua casa (a rede de casa fica lá dentro) e siga a fibra pelos postes até o provedor e a nuvem. Os pontinhos de luz nos cabos são dados viajando.'],
   ['🧍', 'Este é você', 'Ande com as setas ou W A S D, ou clique/toque no chão. Na frente de um prédio, aperte E (ou clique nele) para entrar.'],
   ['🛂', 'Seu passaporte', 'Em cada estação você lê, vê a animação e ganha um carimbo. A seta amarela aponta a próxima. Não tem prova nem nota.'],
-  ['🚚', 'Passeio guiado', 'Quer ver tudo junto? O passeio (G) mostra um pacote saindo da sua casa até a nuvem e voltando com o site.'],
+  ['🚚', 'Passeio guiado', 'O passeio (G) mostra um pacote saindo da sua casa até a nuvem e voltando com o site. Dentro da casa, M mostra a mensagem andando pelos cabos e pelo Wi-Fi.'],
 ];
 
 let caixa: HTMLElement;

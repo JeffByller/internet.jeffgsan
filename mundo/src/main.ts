@@ -5,12 +5,13 @@ import { api } from './api';
 import { estado } from './estado';
 import { montarHud } from './hud';
 import { montarPainel } from './painel';
-import { montarPasseio } from './passeio';
+import { montarRoteiro } from './roteiro';
 import { montarTour } from './tour';
 import { ponte } from './ponte';
 import { esc } from './util';
 import { Boot } from './cenas/Boot';
 import { Cidade } from './cenas/Cidade';
+import { Casa } from './cenas/Casa';
 
 async function iniciar() {
   const raiz = document.getElementById('mundo')!;
@@ -30,7 +31,7 @@ async function iniciar() {
   raiz.append(tela);
   montarPainel(raiz);
   montarHud(raiz, urls);
-  montarPasseio(raiz);
+  montarRoteiro(raiz);
   montarTour(raiz);
 
   const jogo = new Phaser.Game({
@@ -42,7 +43,7 @@ async function iniciar() {
     banner: false,
     scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
-    scene: [Boot, Cidade],
+    scene: [Boot, Cidade, Casa],
   });
   ponte.focarJogo = () => jogo.canvas?.focus();
   // ?debug=1: o jogo fica no console (window.__jogo) para investigar problemas

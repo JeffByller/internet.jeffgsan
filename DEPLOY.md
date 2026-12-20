@@ -40,7 +40,7 @@ registro `internet` precisa estar onde o domínio está delegado.
 
 ## 5. Conferir
 
-- `https://internet.jeffgsan.com.br/`: a página inicial lista as 9 estações.
+- `https://internet.jeffgsan.com.br/`: a página inicial lista as 17 estações.
 - Criar uma conta, entrar no jogo, abrir uma estação, carimbar e recarregar a página: o carimbo continua lá.
 - `docker logs internet-jeffgsan` sem erro.
 

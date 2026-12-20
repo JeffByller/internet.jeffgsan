@@ -507,11 +507,54 @@ function desenharDecoracao(cena: Phaser.Scene) {
   tex.refresh();
 }
 
+/** Móveis e equipamentos de dentro da casa-laboratório (origem embaixo, no centro). */
+function desenharCasa(cena: Phaser.Scene, k: string) {
+  const tela = (chave: string, w: number, h: number, fn: (c: Ctx) => void) => {
+    const t = cena.textures.createCanvas(chave, w, h)!;
+    fn(t.getContext());
+    t.refresh();
+  };
+  const sombra = (c: Ctx, w: number, h: number) => { c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(2, h - 3, w - 4, 3); };
+  tela('prateleira', 30, 22, c => { sombra(c, 30, 22); ret(c, 2, 8, 26, 3, k); ret(c, 3, 9, 24, 1, '#a8703f'); ret(c, 4, 11, 2, 10, k); ret(c, 24, 11, 2, 10, k); });
+  tela('mesa', 34, 20, c => { sombra(c, 34, 20); ret(c, 1, 4, 32, 5, k); ret(c, 2, 5, 30, 3, '#c58a52'); ret(c, 3, 9, 3, 10, k); ret(c, 28, 9, 3, 10, k); });
+  tela('rack-lab', 26, 34, c => { sombra(c, 26, 34); ret(c, 1, 0, 24, 33, k); ret(c, 2, 1, 22, 31, '#3b4656'); for (let y = 6; y < 30; y += 6) ret(c, 3, y, 20, 1, '#2b3440'); });
+  tela('sofa', 46, 24, c => { sombra(c, 46, 24); ret(c, 1, 4, 44, 18, k); ret(c, 2, 5, 42, 6, '#5b7bd5'); ret(c, 2, 11, 42, 9, '#4c69bd'); ret(c, 2, 5, 5, 15, '#3f5aa6'); ret(c, 39, 5, 5, 15, '#3f5aa6'); });
+  tela('tv', 34, 26, c => { sombra(c, 34, 26); ret(c, 1, 0, 32, 20, k); ret(c, 3, 2, 28, 16, '#1d3557'); ret(c, 5, 4, 10, 3, '#457b9d'); ret(c, 14, 20, 6, 4, k); });
+  tela('cama', 34, 44, c => { sombra(c, 34, 44); ret(c, 1, 2, 32, 40, k); ret(c, 2, 3, 30, 38, '#f1f3f5'); ret(c, 4, 5, 26, 8, '#ffffff'); ret(c, 2, 18, 30, 23, '#e07a5f'); });
+  tela('planta', 12, 20, c => { sombra(c, 12, 20); ret(c, 3, 12, 6, 7, '#a8703f'); ret(c, 1, 2, 10, 10, '#2f7a39'); ret(c, 3, 0, 6, 4, '#3f9a4a'); });
+  // equipamentos (a cena desenha os LEDs por cima, conforme a configuração)
+  tela('eq-ont', 22, 18, c => { ret(c, 2, 0, 2, 7, k); ret(c, 18, 0, 2, 7, k); ret(c, 0, 6, 22, 11, k); ret(c, 1, 7, 20, 9, '#f8f9fa'); ret(c, 1, 14, 20, 2, '#dee2e6'); });
+  tela('eq-onu', 18, 12, c => { ret(c, 0, 1, 18, 11, k); ret(c, 1, 2, 16, 9, '#f8f9fa'); ret(c, 1, 9, 16, 2, '#dee2e6'); });
+  tela('eq-roteador', 24, 18, c => { for (const x of [3, 11, 19]) ret(c, x, 0, 2, 8, k); ret(c, 0, 7, 24, 11, k); ret(c, 1, 8, 22, 9, '#2b2f38'); ret(c, 2, 9, 5, 2, '#e03131'); });
+  tela('eq-telefone', 22, 14, c => { ret(c, 0, 4, 10, 10, k); ret(c, 1, 5, 8, 8, '#f8f9fa'); ret(c, 11, 2, 11, 12, k); ret(c, 12, 6, 9, 7, '#495057'); ret(c, 11, 2, 11, 3, '#343a40'); });
+  tela('eq-switch', 24, 8, c => { ret(c, 0, 0, 24, 8, k); ret(c, 1, 1, 22, 6, '#495057'); for (let x = 3; x < 21; x += 3) ret(c, x, 3, 2, 2, '#212529'); });
+  tela('eq-dhcp', 16, 18, c => { ret(c, 0, 0, 16, 18, k); ret(c, 1, 1, 14, 16, '#3f4a5a'); ret(c, 3, 3, 10, 2, '#2b3440'); ret(c, 3, 7, 10, 2, '#2b3440'); });
+  tela('eq-web', 16, 26, c => { ret(c, 0, 0, 16, 26, k); ret(c, 1, 1, 14, 24, '#2b3440'); for (let y = 4; y < 22; y += 4) ret(c, 3, y, 10, 2, '#3f4a5a'); });
+  tela('eq-pc', 30, 24, c => { ret(c, 0, 0, 20, 15, k); ret(c, 1, 1, 18, 12, '#1d3557'); ret(c, 8, 15, 4, 4, k); ret(c, 4, 19, 12, 2, k);
+    ret(c, 22, 4, 8, 20, k); ret(c, 23, 5, 6, 18, '#495057'); });
+  tela('eq-notebook', 22, 14, c => { ret(c, 2, 0, 18, 11, k); ret(c, 3, 1, 16, 9, '#1d3557'); ret(c, 0, 11, 22, 3, k); ret(c, 1, 11, 20, 2, '#adb5bd'); });
+  tela('quadro', 26, 20, c => { ret(c, 0, 0, 26, 18, '#8a5a32'); ret(c, 2, 2, 22, 14, '#d9b98a');
+    ret(c, 4, 4, 7, 5, '#fff3bf'); ret(c, 13, 4, 8, 6, '#ffffff'); ret(c, 6, 10, 9, 5, '#c3fae8'); ret(c, 17, 11, 5, 4, '#ffd8a8');
+    for (const [x, y] of [[7, 4], [17, 4], [10, 10], [19, 11]]) ret(c, x, y, 2, 2, '#e03131'); });
+  tela('caixas', 30, 22, c => { sombra(c, 30, 22); ret(c, 2, 8, 26, 3, k); ret(c, 4, 11, 2, 10, k); ret(c, 24, 11, 2, 10, k);
+    for (const [x, y, w, h, cor] of [[3, 0, 8, 8, '#c08a55'], [12, 2, 7, 6, '#d9a066'], [20, 1, 7, 7, '#b07a45'], [6, 13, 9, 7, '#d9a066'], [16, 14, 7, 6, '#c08a55']] as const) {
+      ret(c, x, y, w, h, k); ret(c, x + 1, y + 1, w - 2, h - 2, cor); ret(c, x + 1, y + Math.floor(h / 2), w - 2, 1, '#8a5a32'); } });
+  tela('cartaz', 30, 22, c => { ret(c, 0, 0, 30, 20, k); ret(c, 1, 1, 28, 18, '#fff3bf'); ret(c, 3, 3, 24, 3, '#f08c00');
+    ret(c, 3, 8, 16, 2, '#495057'); ret(c, 3, 12, 20, 2, '#495057'); ret(c, 3, 16, 12, 1, '#495057'); });
+  tela('telao', 60, 30, c => { ret(c, 0, 0, 60, 28, k); ret(c, 2, 2, 56, 24, '#0b1d33'); ret(c, 28, 28, 4, 2, k); });
+  tela('porta-casa', 32, 8, c => { ret(c, 0, 0, 32, 8, '#7a4b2a'); ret(c, 2, 2, 28, 4, '#a0663a'); ret(c, 14, 3, 4, 2, '#ffd23f'); });
+  tela('eq-celular', 8, 12, c => { ret(c, 0, 0, 8, 12, k); ret(c, 1, 1, 6, 9, '#1d3557'); });
+  tela('eq-impressora', 22, 16, c => { ret(c, 3, 0, 16, 5, k); ret(c, 4, 1, 14, 4, '#ffffff'); ret(c, 0, 4, 22, 11, k); ret(c, 1, 5, 20, 9, '#ced4da');
+    ret(c, 4, 11, 14, 2, '#495057'); ret(c, 16, 7, 3, 2, '#2f9e44'); });
+  tela('eq-ap', 18, 10, c => { ret(c, 0, 2, 18, 8, k); ret(c, 1, 3, 16, 6, '#f8f9fa'); ret(c, 7, 5, 4, 2, '#4aa3df'); ret(c, 8, 0, 2, 3, k); });
+}
+
 export function criarArte(cena: Phaser.Scene) {
   desenharTiles(cena);
   for (const [chave, pal] of Object.entries(PALETAS)) desenharFolha(cena, `boneco-${chave}`, pal);
   (Object.keys(ESTILOS) as Estilo[]).forEach(e => desenharPredio(cena, e));
   desenharDecoracao(cena);
+  desenharCasa(cena, '#2b2140');
   for (const chave of Object.keys(PALETAS)) {
     const a = cena.anims;
     a.create({ key: `${chave}-frente`, frames: a.generateFrameNumbers(`boneco-${chave}`, { frames: [1, 0, 2, 0] }), frameRate: 8, repeat: -1 });
