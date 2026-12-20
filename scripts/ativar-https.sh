@@ -1,0 +1,39 @@
+#!/bin/sh
+# Roda NA Cloud Verteron 2, depois que internet.jeffgsan.com.br resolve para o servidor:
+# emite o certificado (Let's Encrypt, webroot do nginx-landing), acrescenta o bloco 443 e recarrega o Nginx.
+# Seguro de rodar de novo: não duplica o bloco nem reemite certificado válido.
+set -e
+DOMINIO=internet.jeffgsan.com.br
+CONF=/opt/nginx-landing/nginx/default.conf
+AQUI=$(cd "$(dirname "$0")/.." && pwd)
+
+if [ -z "$(dig +short "$DOMINIO" @1.1.1.1 2>/dev/null)" ]; then
+  echo "O DNS de $DOMINIO ainda não resolve. Crie o registro A e tente de novo." >&2
+  exit 1
+fi
+mkdir -p /var/www/certbot
+certbot certonly --webroot -w /var/www/certbot -d "$DOMINIO" --non-interactive --agree-tos \
+  --register-unsafely-without-email --keep-until-expiring
+# na renovação automática o Nginx precisa recarregar para pegar o certificado novo
+mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+cat > /etc/letsencrypt/renewal-hooks/deploy/recarregar-nginx-landing.sh <<'H'
+#!/bin/sh
+docker exec nginx-landing nginx -s reload
+H
+chmod +x /etc/letsencrypt/renewal-hooks/deploy/recarregar-nginx-landing.sh
+
+if grep -q "ssl_certificate /etc/letsencrypt/live/$DOMINIO/" "$CONF"; then
+  echo "Bloco 443 já está no nginx-landing."
+else
+  mkdir -p /root/backups/nginx-landing
+  cp -a "$CONF" "/root/backups/nginx-landing/default.conf.$(date +%Y%m%d-%H%M%S)"
+  printf '\n' >> "$CONF"
+  cat "$AQUI/deploy/nginx-internet-443.conf" >> "$CONF"
+fi
+if ! docker exec nginx-landing nginx -t; then
+  echo "nginx -t falhou: restaure o backup em /root/backups/nginx-landing/" >&2
+  exit 1
+fi
+docker exec nginx-landing nginx -s reload
+sleep 1
+curl -s --resolve "$DOMINIO:443:127.0.0.1" "https://$DOMINIO/saude" && echo " <- https ok"

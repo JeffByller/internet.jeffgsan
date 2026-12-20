@@ -28,6 +28,9 @@ um bloco em `nginx/default.conf`). Ele já restaura o IP real que vem da Cloudfl
 no `nginx.conf`). Ele fala com este app pela rede Docker `internet_net`: ela está em `networks` no
 `docker-compose.yml` do nginx-landing, e na hora foi ligada com `docker network connect internet_net nginx-landing`.
 
+Depois que o DNS resolve, basta `sh /opt/internet.jeffgsan/scripts/ativar-https.sh` no servidor: emite o certificado,
+acrescenta o bloco 443 (`deploy/nginx-internet-443.conf`) e recarrega. O bloco 80 já está no nginx-landing.
+
 Certificado: Let's Encrypt por webroot (`certbot certonly --webroot -w /var/www/certbot -d internet.jeffgsan.com.br`),
 igual aos outros sites. O bloco 443 só entra depois que o certificado existe (sem ele o `nginx -t` falha). Recarregar
 com `docker exec nginx-landing nginx -t && docker exec nginx-landing nginx -s reload`.
