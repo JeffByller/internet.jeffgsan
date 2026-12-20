@@ -7,7 +7,7 @@ DOMINIO=internet.jeffgsan.com.br
 CONF=/opt/nginx-landing/nginx/default.conf
 AQUI=$(cd "$(dirname "$0")/.." && pwd)
 
-if [ -z "$(dig +short "$DOMINIO" @1.1.1.1 2>/dev/null)" ]; then
+if ! python3 -c "import socket,sys; socket.gethostbyname(sys.argv[1])" "$DOMINIO" 2>/dev/null; then
   echo "O DNS de $DOMINIO ainda não resolve. Crie o registro A e tente de novo." >&2
   exit 1
 fi
