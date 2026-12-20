@@ -15,3 +15,7 @@ services:
 
 volumes:
   dados:
+
+networks:
+  default:
+    name: internet_net    # o Nginx do servidor (nginx-landing) entra nesta rede e fala com "internet-jeffgsan:8000"

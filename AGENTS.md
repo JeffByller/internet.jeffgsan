@@ -56,4 +56,4 @@ Não precisa de Node nem Python no PC: tudo roda em container (`node:22-alpine`,
 
 ## Deploy
 
-Ver `DEPLOY.md` (Cloud Verteron 2, `internet.jeffgsan.com.br`). Ainda **não** foi publicado.
+Ver `DEPLOY.md` (Cloud Verteron 2, `/opt/internet.jeffgsan`, atrás do `nginx-landing`). Atualizar: `git pull && docker compose up -d --build` no servidor.

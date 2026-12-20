@@ -1,25 +1,16 @@
 # Deploy: internet.jeffgsan.com.br (Cloud Verteron 2)
 
-Situação em 20/12/2026: a aplicação está pronta e foi testada no PC (testes verdes e o jogo rodando em container),
-mas **nunca foi publicada**. Ainda não há repositório remoto. Este roteiro é para a IA ou pessoa que fizer o deploy.
-Confira cada passo no servidor antes de executar: não conheço o estado atual da VPS.
-
-## 1. Repositório
-
-Criar o repositório no GitHub da conta **JeffByller** (ex.: `JeffByller/internet-jeffgsan`, privado). A pasta fica em
-`~/Documentos/ambiente-jeffbyller/`, então o git já usa a identidade e a chave da JeffByller (`includeIf`).
-Fazer o commit inicial e o push. Se o ecossistema usa o `jxt-hub`, avaliar se este projeto entra no manifesto dele
-ou fica de fora, como o sysmauad.
+Repositório: https://github.com/JeffByller/internet.jeffgsan (público). No servidor: `/opt/internet.jeffgsan`.
 
 ## 2. DNS
 
-Registro `A` (e `AAAA`, se a VPS tiver IPv6) de `internet.jeffgsan.com.br` apontando para o IP da Cloud Verteron 2.
+Registro `A` de `internet.jeffgsan.com.br` → `38.225.236.42` (Cloud Verteron 2), no DNS onde o domínio está delegado.
 
 ## 3. Servidor
 
 ```sh
 # na VPS (pasta sugerida; siga o padrão que já existir lá)
-git clone <repo> /opt/internet-jeffgsan && cd /opt/internet-jeffgsan
+git clone https://github.com/JeffByller/internet.jeffgsan.git /opt/internet.jeffgsan && cd /opt/internet.jeffgsan
 cp .env.exemplo .env
 python3 -c "import secrets; print(secrets.token_hex(32))"   # cole em SECRET_KEY no .env
 chmod 600 .env
@@ -30,34 +21,19 @@ curl -s http://127.0.0.1:8095/saude      # {"ok":true}
 
 Valores do `.env` em produção: `BIND=127.0.0.1`, `COOKIE_SEGURO=1` e `ATRAS_DE_PROXY=1` (são os padrões).
 
-## 4. Nginx do host + HTTPS
+## 4. Nginx (nginx-landing) + HTTPS
 
-A VPS já atende o site institucional e o UniFi: use o Nginx (ou o proxy) **que já existe**, só com um server novo.
-Não mexa nos outros sites.
+Na Cloud Verteron 2, as portas 80 e 443 são do container `nginx-landing` (`/opt/nginx-landing`, sem git; cada site é
+um bloco em `nginx/default.conf`). Ele já restaura o IP real que vem da Cloudflare (`real_ip_header CF-Connecting-IP`
+no `nginx.conf`). Ele fala com este app pela rede Docker `internet_net`: ela está em `networks` no
+`docker-compose.yml` do nginx-landing, e na hora foi ligada com `docker network connect internet_net nginx-landing`.
 
-```nginx
-server {
-    listen 80;
-    server_name internet.jeffgsan.com.br;
-    location / {
-        proxy_pass http://127.0.0.1:8095;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $remote_addr;     # sobrescreve: o limite por IP confia nele
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host $host;
-        client_max_body_size 1m;
-    }
-    location /static/ {
-        proxy_pass http://127.0.0.1:8095;
-        proxy_set_header Host $host;
-        gzip on; gzip_types text/css application/javascript application/json;
-    }
-}
-```
+Certificado: Let's Encrypt por webroot (`certbot certonly --webroot -w /var/www/certbot -d internet.jeffgsan.com.br`),
+igual aos outros sites. O bloco 443 só entra depois que o certificado existe (sem ele o `nginx -t` falha). Recarregar
+com `docker exec nginx-landing nginx -t && docker exec nginx-landing nginx -s reload`.
 
-Depois: `certbot --nginx -d internet.jeffgsan.com.br`, que gera o 443 e o redirecionamento.
-Sem HTTPS o login não funciona, porque o cookie é `Secure`.
+O DNS do domínio está na **HostGator** (NS `dns3`/`dns4.hostgator.com.br` no registro.br), não na Cloudflare: o
+registro `internet` precisa estar onde o domínio está delegado.
 
 ## 5. Conferir
 
@@ -71,13 +47,13 @@ O único dado é o volume `dados` (`/dados/internet.db`). Exemplo de backup diá
 
 ```sh
 docker exec internet-jeffgsan python -c "import sqlite3; s=sqlite3.connect('/dados/internet.db'); d=sqlite3.connect('/dados/backup.db'); s.backup(d)"
-docker cp internet-jeffgsan:/dados/backup.db /opt/internet-jeffgsan/backups/internet-$(date +%F).db
+docker cp internet-jeffgsan:/dados/backup.db /opt/internet.jeffgsan/backups/internet-$(date +%F).db
 ```
 
 ## 7. Atualizar depois
 
 ```sh
-cd /opt/internet-jeffgsan && git pull && docker compose up -d --build
+cd /opt/internet.jeffgsan && git pull && docker compose up -d --build
 ```
 
 ## 8. Observabilidade (opcional)
