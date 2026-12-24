@@ -21,19 +21,19 @@ curl -s http://127.0.0.1:8095/saude      # {"ok":true}
 
 Valores do `.env` em produção: `BIND=127.0.0.1`, `COOKIE_SEGURO=1` e `ATRAS_DE_PROXY=1` (são os padrões).
 
-## 4. Nginx (nginx-landing) + HTTPS
+## 4. Nginx (`nginx-jeffgsan`) + HTTPS
 
-Na Cloud Verteron 2, as portas 80 e 443 são do container `nginx-landing` (`/opt/nginx-landing`, sem git; cada site é
+Na Cloud Verteron 2, as portas 80 e 443 são do container `nginx-jeffgsan` (`/opt/nginx-jeffgsan`, versionado em Git; cada site é
 um bloco em `nginx/default.conf`). Ele já restaura o IP real que vem da Cloudflare (`real_ip_header CF-Connecting-IP`
 no `nginx.conf`). Ele fala com este app pela rede Docker `internet_net`: ela está em `networks` no
-`docker-compose.yml` do nginx-landing, e na hora foi ligada com `docker network connect internet_net nginx-landing`.
+`docker-compose.yml` do `nginx-jeffgsan`.
 
 Depois que o DNS resolve, basta `sh /opt/internet.jeffgsan/scripts/ativar-https.sh` no servidor: emite o certificado,
-acrescenta o bloco 443 (`deploy/nginx-internet-443.conf`) e recarrega. O bloco 80 já está no nginx-landing.
+acrescenta o bloco 443 (`deploy/nginx-internet-443.conf`) e recarrega. O bloco 80 já está no `nginx-jeffgsan`.
 
 Certificado: Let's Encrypt por webroot (`certbot certonly --webroot -w /var/www/certbot -d internet.jeffgsan.com.br`),
 igual aos outros sites. O bloco 443 só entra depois que o certificado existe (sem ele o `nginx -t` falha). Recarregar
-com `docker exec nginx-landing nginx -t && docker exec nginx-landing nginx -s reload`.
+com `docker exec nginx-jeffgsan nginx -t && docker exec nginx-jeffgsan nginx -s reload`.
 
 O DNS do domínio está na **HostGator** (NS `dns3`/`dns4.hostgator.com.br` no registro.br), não na Cloudflare: o
 registro `internet` precisa estar onde o domínio está delegado.
